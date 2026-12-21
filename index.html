@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>월루스도쿠</title>
+<style>
+:root{--bg:#eceeef;--pa:#fafafa;--ln:#c9cdd0;--tx:#2f3438;--sub:#7a8288;--ac:#5b7186;--sel:#d5dfe8;--rel:#e8edf1;--same:#c3d0dc;--bad:#c8554c;--gold:#b8934a;--stamp:#a8423a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+button{font:inherit;color:inherit;background:var(--pa);border:1px solid var(--ln);border-radius:3px;padding:7px 12px;cursor:pointer}
+button:hover:not(:disabled){background:#fff;border-color:var(--ac)}
+button:focus-visible,.c:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button:disabled{cursor:default;opacity:.5}
+.wrap{max-width:640px;margin:0 auto;padding:20px 14px 60px}
+h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.02em}
+.lead{color:var(--sub);font-size:14px;margin:0 0 18px}
+.card{background:var(--pa);border:1px solid var(--ln);border-radius:4px;margin:0 0 12px;padding:12px 14px;border-top:5px solid var(--ac)}
+.card.gold{border:2px solid var(--gold);border-top:6px solid var(--gold)}
+.card.lock{opacity:.55;border-top-color:var(--ln)}
+.ch{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.ch b{font-size:17px}.ch span{font-size:13px;color:var(--sub)}
+.slots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.sl{aspect-ratio:1;padding:0;border-radius:50%;font-size:13px;color:var(--sub);background:#fff}
+.sl.done{border:2px solid var(--stamp);color:var(--stamp);font-weight:700;transform:rotate(-8deg);background:#fff}
+.gold .sl.done{border-color:var(--gold);color:var(--gold)}
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:6px}
+.fr{border:6px solid #d9d4c9;background:#fff;padding:12px 6px;text-align:center;font-size:12px;color:#b4b9bd;min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.fr.on{border-color:var(--gold);color:var(--tx)}.fr.on b{color:var(--gold);font-size:14px}
+h2{font-size:15px;margin:26px 0 8px}
+.foot{margin-top:22px;font-size:12px;color:var(--sub);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.bar .t{flex:1;font-weight:700;text-align:center;min-width:90px}
+.grid{display:grid;grid-template-columns:repeat(9,1fr);width:min(94vw,440px);margin:0 auto;border:2px solid var(--tx);background:var(--pa)}
+.c{aspect-ratio:1;border:1px solid var(--ln);display:flex;align-items:center;justify-content:center;font-size:clamp(18px,5.4vw,26px);cursor:pointer;user-select:none;color:var(--ac)}
+.c.br{border-right:2px solid var(--tx)}.c.bb{border-bottom:2px solid var(--tx)}
+.c.giv{color:var(--tx);font-weight:700}
+.c.rel{background:var(--rel)}.c.same{background:var(--same)}.c.sel{background:var(--sel);box-shadow:inset 0 0 0 2px var(--ac)}
+.c.bad{color:var(--bad);background:#f4e2e0}
+.c.hint{box-shadow:inset 0 0 0 3px var(--gold)}
+.nt{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(8px,2.2vw,11px);color:var(--sub);line-height:1}
+.nt s{text-decoration:none;display:flex;align-items:center;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(94vw,440px);margin:14px auto 8px}
+.pad button{padding:10px 0;font-size:18px}
+.tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:min(94vw,440px);margin:0 auto}
+.tools button.on{background:var(--sel);border-color:var(--ac)}
+.help{width:min(94vw,440px);margin:14px auto 0;font-size:12px;color:var(--sub);text-align:center;line-height:1.6}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--tx);color:#fff;padding:9px 16px;border-radius:3px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:rgba(40,46,50,.45);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.on{display:flex}
+.box{background:var(--pa);border:1px solid var(--ln);border-radius:4px;padding:26px 24px 20px;max-width:360px;width:100%;text-align:center}
+.box h3{margin:6px 0 8px;font-size:19px}.box p{margin:0 0 16px;color:var(--sub);font-size:14px;line-height:1.6}
+.box .bt{display:flex;gap:8px;justify-content:center}
+.stamp{display:inline-block;border:5px solid var(--stamp);color:var(--stamp);font-weight:900;font-size:30px;letter-spacing:.08em;padding:6px 18px;border-radius:6px;transform:rotate(-9deg);margin:4px 0 10px;animation:stamp .55s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stamp{0%{transform:rotate(-9deg) scale(2.6);opacity:0;filter:blur(3px)}60%{opacity:1;filter:blur(0)}100%{transform:rotate(-9deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}#toast{transition:none}}
+#boss{position:fixed;inset:0;background:#fff;z-index:50;display:none;flex-direction:column;font:12px "Malgun Gothic",Calibri,Arial,sans-serif;color:#222}
+#boss.on{display:flex}
+.xh{background:#217346;color:#fff;padding:7px 12px;font-size:13px}
+.xr{display:flex;gap:16px;padding:6px 12px;background:#f3f3f3;border-bottom:1px solid #d4d4d4;overflow:hidden;white-space:nowrap}
+.xf{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d4d4d4;padding:3px 8px}
+.xf .nb{border:1px solid #bbb;width:60px;padding:2px 6px}.xf i{color:#777}
+.xg{flex:1;overflow:hidden}
+.xg table{border-collapse:collapse;width:100%}
+.xg td,.xg th{border:1px solid #e0e0e0;padding:2px 8px;height:20px;white-space:nowrap}
+.xg th{background:#f3f3f3;font-weight:400;color:#555}
+.xg td:first-child{background:#f3f3f3;text-align:center;color:#555;width:36px}
+.xg td.n{text-align:right}.xg td.hd{font-weight:700;background:#e8f0e9}
+.xs{border-top:1px solid #d4d4d4;background:#f3f3f3;padding:5px 12px;display:flex;gap:18px}
+.xs b{background:#fff;padding:2px 12px;border-bottom:2px solid #217346}
+</style>
+</head>
+<body>
+<div id="home" class="wrap"></div>
+<div id="game" class="wrap" hidden></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="toast" role="status"></div>
+<div id="boss"></div>
+
+<script>
+const RANKS=[{n:'인턴',e:'🐣',c:45},{n:'사원',e:'☕',c:40},{n:'대리',e:'📎',c:36},{n:'과장',e:'📊',c:32},{n:'차장',e:'🖋️',c:29},{n:'부장',e:'⛳',c:26},{n:'임원',e:'👑',c:24}];
+const $=s=>document.querySelector(s);
+const KEY='wolru-sudoku-v1';
+let S={cl:{},bd:{},st:{},err:true};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- 퍼즐 생성 (시드 고정: 누가 해도 같은 퍼즐) ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,r){for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const pc=m=>{let c=0;while(m){m&=m-1;c++}return c};
+function cands(g,i){const r=i/9|0,c=i%9;let m=0;for(let k=0;k<9;k++){m|=1<<g[r*9+k];m|=1<<g[k*9+c]}
+const br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)m|=1<<g[(br+a)*9+bc+b];return ~m&0x3fe}
+function solve(g,lim,rnd){let n=0,sol=null;
+(function go(){let bi=-1,bm=0,bk=10;
+for(let i=0;i<81;i++)if(!g[i]){const m=cands(g,i),k=pc(m);if(k<bk){bk=k;bi=i;bm=m;if(k<2)break}}
+if(bi<0){n++;if(!sol)sol=g.slice();return n>=lim}
+const d=[];for(let v=1;v<10;v++)if(bm>>v&1)d.push(v);if(rnd)shuffle(d,rnd);
+for(const v of d){g[bi]=v;if(go()){g[bi]=0;return true}}g[bi]=0;return false})();
+return{n,sol}}
+const cache={};
+function make(r,s){const k=r+'-'+s;if(cache[k])return cache[k];
+const rd=rng((r+1)*10007+s*131+7);
+const sol=solve(Array(81).fill(0),1,rd).sol,p=sol.slice();
+const order=shuffle([...Array(81).keys()],rd);let rem=0;const want=81-RANKS[r].c;
+for(const i of order){if(rem>=want)break;const v=p[i];p[i]=0;if(solve(p.slice(),2).n===1)rem++;else p[i]=v}
+return cache[k]={p,sol}}
+
+/* ---------- 진행도 ---------- */
+const cnt=r=>{let n=0;for(let s=0;s<10;s++)if(S.cl[r+'-'+s])n++;return n};
+const unlocked=r=>r===0||cnt(r-1)>=7;
+
+/* ---------- 홈 ---------- */
+function renderHome(){
+let h='<h1>월루스도쿠</h1><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요. <b>Esc</b>를 누르면 업무 화면이 나와요.</p>';
+RANKS.forEach((R,r)=>{const n=cnt(r),ok=unlocked(r);
+h+=`<section class="card${n===10?' gold':''}${ok?'':' lock'}"><div class="ch"><b>${R.e} ${R.n}</b><span>${ok?n+'/10 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' 7개 이상 클리어하면 열려요'}</span></div><div class="slots">`;
+for(let s=0;s<10;s++)h+=`<button class="sl${S.cl[r+'-'+s]?' done':''}" ${ok?'':'disabled'} data-r="${r}" data-s="${s}" aria-label="${R.n} ${s+1}단계">${s+1}</button>`;
+h+='</div></section>'});
+h+='<h2>이달의 우수사원</h2><div class="hall">';
+RANKS.forEach((R,r)=>{h+=cnt(r)===10?`<div class="fr on"><b>${R.e} ${R.n}</b><span>이달의 우수사원</span></div>`:`<div class="fr">${R.n}<span>아직 비어 있어요</span></div>`});
+h+='</div><div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button id="reset">진행 초기화</button></div>';
+const el=$('#home');el.innerHTML=h;
+el.querySelectorAll('.sl').forEach(b=>b.onclick=()=>openGame(+b.dataset.r,+b.dataset.s));
+$('#reset').onclick=()=>{if(confirm('모든 진행 상황을 지울까요?')){S={cl:{},bd:{},st:{},err:true};save();renderHome()}}}
+
+/* ---------- 게임 ---------- */
+let G=null;
+function openGame(r,s){
+const {p,sol}=make(r,s),k=r+'-'+s,b=S.bd[k];
+G={r,s,k,p,sol,g:b?b.g.slice():p.slice(),nt:b?b.nt.slice():Array(81).fill(0),sel:-1,notes:false,undo:[],hc:-1,done:!!S.cl[k]};
+$('#home').hidden=true;const el=$('#game');el.hidden=false;
+let h=`<div class="bar"><button id="back">← 목록</button><button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${s+1}단계</div><button id="next" aria-label="다음 단계">›</button><button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
+for(let i=0;i<81;i++)h+=`<div class="c" tabindex="-1" data-i="${i}"></div>`;
+h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
+h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn">메모</button><button id="tu">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>Esc: 위기탈출</div>';
+el.innerHTML=h;G.cells=[...el.querySelectorAll('.c')];
+G.cells.forEach(c=>c.onclick=()=>{G.sel=+c.dataset.i;paint()});
+el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>put(+b.dataset.v));
+$('#back').onclick=goHome;$('#bk').onclick=toggleBoss;
+$('#prev').onclick=()=>G.s>0&&openGame(G.r,G.s-1);$('#next').onclick=()=>G.s<9&&openGame(G.r,G.s+1);
+$('#tn').onclick=toggleNotes;$('#tu').onclick=undo;$('#th').onclick=hint;
+$('#te').onclick=()=>{S.err=!S.err;save();paint()};
+paint()}
+function goHome(){G=null;$('#game').hidden=true;$('#home').hidden=false;renderHome()}
+const notesHTML=m=>'<div class="nt">'+[1,2,3,4,5,6,7,8,9].map(k=>`<s>${m>>k&1?k:''}</s>`).join('')+'</div>';
+function paint(){
+const sv=G.sel>=0?G.g[G.sel]:0,sr=G.sel/9|0,sc=G.sel%9;
+for(let i=0;i<81;i++){const e=G.cells[i],v=G.g[i],r=i/9|0,c=i%9;
+let k='c'+(c%3==2&&c<8?' br':'')+(r%3==2&&r<8?' bb':'');
+if(G.p[i])k+=' giv';
+if(G.sel>=0){if(i===G.sel)k+=' sel';else if(sr==r||sc==c||((sr/3|0)==(r/3|0)&&(sc/3|0)==(c/3|0)))k+=' rel'}
+if(sv&&v===sv&&i!==G.sel)k+=' same';
+if(S.err&&v&&!G.p[i]&&v!==G.sol[i])k+=' bad';
+if(i===G.hc)k+=' hint';
+e.className=k;e.innerHTML=v?v:(G.nt[i]?notesHTML(G.nt[i]):'')}
+$('#tn').classList.toggle('on',G.notes);$('#te').classList.toggle('on',S.err)}
+function persist(){S.bd[G.k]={g:G.g,nt:G.nt};save()}
+function toggleNotes(){G.notes=!G.notes;paint()}
+function put(v){
+const i=G.sel;if(i<0){toast('먼저 칸을 선택하세요');return}
+if(G.p[i])return;
+G.undo.push({g:G.g.slice(),nt:G.nt.slice()});if(G.undo.length>200)G.undo.shift();
+G.hc=-1;
+if(v===0){G.g[i]=0;G.nt[i]=0}
+else if(G.notes){if(G.g[i]){G.undo.pop();return}G.nt[i]^=1<<v}
+else{G.g[i]=G.g[i]===v?0:v;G.nt[i]=0;
+if(G.g[i]){const r=i/9|0,c=i%9;for(let j=0;j<81;j++){const jr=j/9|0,jc=j%9;
+if(jr==r||jc==c||((jr/3|0)==(r/3|0)&&(jc/3|0)==(c/3|0)))G.nt[j]&=~(1<<v)}}}
+persist();paint();check()}
+function undo(){const u=G.undo.pop();if(!u){toast('되돌릴 내용이 없어요');return}G.g=u.g;G.nt=u.nt;persist();paint()}
+function hint(){
+const bad=G.g.findIndex((v,i)=>v&&!G.p[i]&&v!==G.sol[i]);
+if(bad>=0){G.sel=G.hc=bad;paint();toast('이 칸의 숫자를 다시 확인해 보세요');return}
+if(G.hc>=0&&G.sel===G.hc&&!G.g[G.hc]){G.undo.push({g:G.g.slice(),nt:G.nt.slice()});G.g[G.hc]=G.sol[G.hc];G.nt[G.hc]=0;G.hc=-1;persist();paint();check();return}
+let bi=-1,bk=10;for(let i=0;i<81;i++)if(!G.g[i]){const k=pc(cands(G.g,i));if(k<bk){bk=k;bi=i}}
+if(bi<0)return;G.sel=G.hc=bi;paint();
+toast(bk===1?'이 칸에 들어갈 수 있는 숫자는 하나뿐이에요. 힌트를 한 번 더 누르면 채워요':'이 칸부터 살펴보세요. 힌트를 한 번 더 누르면 채워요')}
+function check(){
+if(G.g.some((v,i)=>v!==G.sol[i]))return;
+const {r,s,k}=G,first=!S.cl[k];S.cl[k]=1;delete S.bd[k];
+const n=cnt(r),R=RANKS[r];let body='';
+if(n===10&&!S.st[r]){S.st[r]=1;
+body=`<div class="stamp">결재 완료</div><h3>${R.e} ${R.n} 만점 평가</h3><p>${R.n} 직급을 모두 풀었어요. 사원증이 금테로 바뀌고, 이달의 우수사원에 올랐어요.</p>`}
+else if(first&&n===7&&r<6){body=`<h3>승진을 축하합니다! ${RANKS[r+1].e}</h3><p>${RANKS[r+1].n} 달성. 다음 직급이 열렸어요. 남은 ${R.n} 단계는 천천히 풀어도 돼요.</p>`}
+else body=`<h3>${R.e} ${R.n} ${s+1}단계 완료</h3><p>수고하셨습니다. 쉬엄쉬엄 하세요.</p>`;
+save();G.done=true;
+modal(body,[['목록으로',goHome],...(s<9?[['다음 단계',()=>openGame(r,s+1)]]:[])])}
+
+/* ---------- 모달 / 토스트 ---------- */
+function modal(h,btns){const b=$('#mbox');b.innerHTML=h+'<div class="bt"></div>';
+btns.forEach(([t,f])=>{const x=document.createElement('button');x.textContent=t;x.onclick=()=>{$('#modal').classList.remove('on');f()};b.lastChild.appendChild(x)});
+$('#modal').classList.add('on');b.querySelector('button').focus()}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- 보스키 (가짜 엑셀) ---------- */
+function buildBoss(){
+const r=rng(42),L='ABCDEFGHIJKL'.split(''),hd=['','월','매출','비용','영업이익','전월비','목표','달성률','담당','비고','',''];
+let t='<tr><th></th>'+L.map(x=>`<th>${x}</th>`).join('')+'</tr>';
+for(let i=1;i<=40;i++){t+=`<tr><td>${i}</td>`;
+for(let c=0;c<12;c++){
+if(i===1)t+=`<td class="hd">${hd[c]}</td>`;
+else if(c===0)t+=`<td>${i-1}월</td>`;
+else if(c<5)t+=`<td class="n">${(r()*9e6+1e6|0).toLocaleString()}</td>`;
+else if(c===5||c===7)t+=`<td class="n">${(r()*40-10).toFixed(1)}%</td>`;
+else if(c===6)t+=`<td class="n">${(8e6).toLocaleString()}</td>`;
+else if(c===8)t+=`<td>${['김','이','박','최'][r()*4|0]}대리</td>`;
+else t+='<td></td>'}
+t+='</tr>'}
+$('#boss').innerHTML=`<div class="xh">Q4_매출_보고서.xlsx - Excel</div><div class="xr">${['파일','홈','삽입','페이지 레이아웃','수식','데이터','검토','보기'].map(x=>`<span>${x}</span>`).join('')}</div><div class="xf"><span class="nb">C2</span><i>fx</i><span>=SUM(C3:C14)</span></div><div class="xg"><table>${t}</table></div><div class="xs"><b>Sheet1</b><span>Sheet2</span><span>Sheet3</span></div>`}
+function toggleBoss(){$('#boss').classList.toggle('on')}
+
+/* ---------- 키보드 ---------- */
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'){e.preventDefault();toggleBoss();return}
+if($('#boss').classList.contains('on')||!G||$('#modal').classList.contains('on'))return;
+const k=e.key;
+if(/^[0-9]$/.test(k))put(+k);
+else if(k==='Backspace'||k==='Delete')put(0);
+else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r=G.sel/9|0,c=G.sel%9;
+if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
+if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
+
+buildBoss();renderHome();
+</script>
+</body>
+</html>
