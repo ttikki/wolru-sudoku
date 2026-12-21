@@ -161,7 +161,7 @@ $('#home').hidden=true;const el=$('#game');el.hidden=false;
 let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${s+1}단계</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
 for(let i=0;i<81;i++)h+=`<div class="c" tabindex="-1" data-i="${i}"></div>`;
 h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
-h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn">메모</button><button id="tu">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
+h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn" title="단축키 M">메모</button><button id="tu" title="단축키 Ctrl+Z">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>M: 메모 · Ctrl+Z: 되돌리기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
 el.innerHTML=h;G.cells=[...el.querySelectorAll('.c')];
 G.cells.forEach(c=>c.onclick=()=>{G.sel=+c.dataset.i;paint()});
 el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>put(+b.dataset.v));
@@ -244,6 +244,8 @@ document.addEventListener('keydown',e=>{
 if(e.key==='Escape'){e.preventDefault();toggleBoss();return}
 if($('#boss').classList.contains('on')||!G||$('#modal').classList.contains('on'))return;
 const k=e.key;
+if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();undo();return}
+if(e.code==='KeyM'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){toggleNotes();return}
 if(/^[0-9]$/.test(k))put(+k);
 else if(k==='Backspace'||k==='Delete')put(0);
 else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r=G.sel/9|0,c=G.sel%9;
