@@ -269,7 +269,7 @@ function deskHTML(){const c=cash();let sc='';
 if(!S.own.dual)sc+='<span class="di" style="'+P(28,8.9,12)+'">💻</span>';
 ITEMS.forEach(it=>{if(S.own[it.id]){const f=cf(S.col[it.id]);sc+=`<span class="di${it.cls?' '+it.cls:''}" data-id="${it.id}" style="${it.css}${f?';filter:'+f:''}">${it.ed||it.e}</span>`}});
 const aff=ITEMS.filter(it=>!S.own[it.id]&&it.p<=c).length;
-const shop=ITEMS.map(it=>{const have=S.own[it.id],f=cf(S.col[it.id]);return `<div class="it${have?' have':''}"><div class="ie"${have&&f?' style="filter:'+f+'"':''}>${it.e}</div><b>${it.n}</b><small>${it.d}</small>${have?`<span class="ok">보유 중 ✓</span><button data-col="${it.id}">🎨 색 바꾸기</button>`:`<button data-buy="${it.id}" ${it.p>c?'disabled':''}>${it.p}만 원</button>`}</div>`}).join('');
+const shop=[...ITEMS].sort((x,y)=>x.p-y.p).map(it=>{const have=S.own[it.id],f=cf(S.col[it.id]);return `<div class="it${have?' have':''}"><div class="ie"${have&&f?' style="filter:'+f+'"':''}>${it.e}</div><b>${it.n}</b><small>${it.d}</small>${have?`<span class="ok">보유 중 ✓</span><button data-col="${it.id}">🎨 색 바꾸기</button>`:`<button data-buy="${it.id}" ${it.p>c?'disabled':''}>${it.p}만 원</button>`}</div>`}).join('');
 return `<section class="card bank"><div class="ch"><b>💰 성과급 통장</b><span id="cash">${fmt(c)}</span></div><div class="desk" aria-label="내 책상">${sc}</div><details class="shop"${shopOpen?' open':''}><summary>🛒 상점${aff?' · 지금 살 수 있는 물건 '+aff+'개!':''}</summary><div class="items">${shop}</div></details></section>`}
 function bindDesk(el){const d=el.querySelector('.shop');d.ontoggle=()=>{shopOpen=d.open};
 el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
