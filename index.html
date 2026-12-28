@@ -120,6 +120,21 @@ input:not([type=range]){font:inherit;font-size:16px;border:1px solid var(--ln);b
 .spbox.ok{border:2px solid var(--gold);background:#f8f3e4}
 .spbox .ie{font-size:30px;line-height:1.1}.spbox small{color:var(--sub);font-size:12px}
 @media (prefers-reduced-motion:reduce){.desk.gold::after{display:none}.spk{animation:none;opacity:.9}}
+body.playing{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+#game.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+--rsv:300px;--s:min(calc(100vw - 20px),440px,calc(100vh - var(--rsv)));--s:min(calc(100vw - 20px),440px,calc(100dvh - var(--rsv)))}
+#game .bar{width:var(--s);min-width:min(100%,320px);margin-bottom:8px}
+#game .grid,#game .pad,#game .tools,#game .help{width:var(--s)}
+#game .pad{margin:10px auto 6px;gap:5px}#game .pad button{padding:8px 0;font-size:17px}
+#game .tools button{padding:6px 10px}
+#game .help{margin-top:8px}
+@media (max-height:700px){#game.wrap{--rsv:240px}#game .help{display:none}}
+details.rk>summary{cursor:pointer;list-style:none}
+details.rk>summary::-webkit-details-marker{display:none}
+details.rk[open]>summary{margin-bottom:10px}
+.ar{font-style:normal;color:var(--sub);margin-right:2px}
+.ar::before{content:"▸ "}
+details[open]>summary .ar::before{content:"▾ "}
 </style>
 </head>
 <body>
@@ -272,7 +287,7 @@ if(!S.bf){S.bf=1;for(const k in S.cl)add+=payOf(k);S.earn+=add}return add}
 function payout(base){let m=1;if(Math.random()<.15){const x=Math.random();m=x<.6?2:x<.9?3:5}
 const a=base*m;S.earn+=a;save();
 return `<p class="pay">💰 성과급 <b>+${a}만 원</b>${m>1?` · 🎁 깜짝 보너스 ×${m}!`:''}</p>`}
-let shown=null,shopOpen=false;
+let shown=null,shopOpen=false;const openR=new Set();
 const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 function countUp(el,to){const from=shown===null?to:shown;shown=to;el.textContent=fmt(from);
 if(from===to||reduced()){el.textContent=fmt(to);return}
@@ -333,14 +348,16 @@ S.earn=Math.max(S.earn,spent());return true}
 function renderHome(){
 let h='<h1>WOLRU SUDOKU</h1><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요.</p>';
 h+=deskHTML();
-RANKS.forEach((R,r)=>{const n=cnt(r),ok=unlocked(r);
-h+=`<section class="card${n===N?' gold':''}${ok?'':' lock'}"><div class="ch"><b>${R.e} ${R.n}</b><span>${ok?n+'/'+N+' 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' '+UNLOCK+'개 이상 클리어하면 열려요'}</span></div><div class="slots">`;
-for(let s=0;s<N;s++)h+=`<button class="sl${S.cl[r+'-'+s]?' done':''}" ${ok?'':'disabled'} data-r="${r}" data-s="${s}" aria-label="${R.n} ${s+1}단계">${s+1}</button>`;
-h+='</div>';
-if(r===6){h+=`<div class="ch sp"><b>🔥 도전판</b><span>${spCnt()}/${SP} · 선택 · 찍기가 필요할 수 있어요</span></div><div class="slots">`;
-for(let s=N;s<N+SP;s++)h+=`<button class="sl sp${S.cl['6-'+s]?' done':''}" ${ok?'':'disabled'} data-r="6" data-s="${s}" aria-label="임원 도전판 ${s-N+1}">${s-N+1}</button>`;
-h+='</div>'}
-h+='</section>'});
+RANKS.forEach((R,r)=>{const n=cnt(r),ok=unlocked(r),full=n===N;
+const info=ok?n+'/'+N+' 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' '+UNLOCK+'개 이상 클리어하면 열려요';
+let sl='<div class="slots">';
+for(let s=0;s<N;s++)sl+=`<button class="sl${S.cl[r+'-'+s]?' done':''}" ${ok?'':'disabled'} data-r="${r}" data-s="${s}" aria-label="${R.n} ${s+1}단계">${s+1}</button>`;
+sl+='</div>';
+if(r===6){sl+=`<div class="ch sp"><b>🔥 도전판</b><span>${spCnt()}/${SP} · 선택 · 찍기가 필요할 수 있어요</span></div><div class="slots">`;
+for(let s=N;s<N+SP;s++)sl+=`<button class="sl sp${S.cl['6-'+s]?' done':''}" ${ok?'':'disabled'} data-r="6" data-s="${s}" aria-label="임원 도전판 ${s-N+1}">${s-N+1}</button>`;
+sl+='</div>'}
+if(full)h+=`<section class="card gold"><details class="rk" data-r="${r}"${openR.has(r)?' open':''}><summary class="ch"><b><i class="ar"></i>${R.e} ${R.n}</b><span>${N}/${N} 완료 ✓${r===6?' · 🔥 '+spCnt()+'/'+SP:''}</span></summary>${sl}</details></section>`;
+else h+=`<section class="card${ok?'':' lock'}"><div class="ch"><b>${R.e} ${R.n}</b><span>${info}</span></div>${sl}</section>`});
 const fok=cnt(6)>=UNLOCK,fv=S.fv||36;
 h+=`<section class="card${fok?'':' lock'}"><div class="ch"><b>🏖️ 파이어족</b><span>${fok?'자유 모드 · '+(S.fc||0)+'판 완료':'임원 '+UNLOCK+'개 이상 클리어하면 열려요'}</span></div>`+(fok?`<div class="fire"><label for="fs">주어진 숫자 <b id="fv">${fv}</b>개 <small>(적을수록 어려워요 · 찍기 없이 풀려요)</small></label><input type="range" id="fs" min="24" max="50" value="${fv}"><div class="frow"><button id="fn">새 퍼즐</button>${S.fire?'<button id="fr">이어하기</button>':''}</div><div class="frow"><input id="fi" placeholder="퍼즐 코드 (예: 36-1a2b3c)" autocomplete="off"><button id="fo">코드로 열기</button></div></div>`:'')+'</section>';
 h+='<h2>이달의 우수사원</h2><div class="hall">';
@@ -350,6 +367,7 @@ h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 �
 h+='<div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button id="reset">진행 초기화</button></div>';
 const el=$('#home');el.innerHTML=h;bindDesk(el);
 el.querySelectorAll('.sl').forEach(b=>b.onclick=()=>openGame(+b.dataset.r,+b.dataset.s));
+el.querySelectorAll('details.rk').forEach(d=>d.ontoggle=()=>{d.open?openR.add(+d.dataset.r):openR.delete(+d.dataset.r)});
 const fs=$('#fs');if(fs){fs.oninput=()=>{S.fv=+fs.value;$('#fv').textContent=fs.value;save()};$('#fn').onclick=newFire;if($('#fr'))$('#fr').onclick=()=>openGame('f',0,S.fire);$('#fo').onclick=()=>openCode($('#fi').value)}
 $('#scp').onclick=()=>{const v=$('#sc').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('진행 코드를 복사했어요'),()=>{$('#sc').select();toast('코드를 길게 눌러 복사하세요')})};
 $('#sim').onclick=()=>{if(dec($('#si').value)){save();renderHome();toast('진행 상황을 합쳤어요')}else toast('코드를 다시 확인해 주세요')};
@@ -361,7 +379,7 @@ function openGame(r,s,fc){
 const {p,sol}=fc?makeFit(fc.seed,fc.c):make(r,s),k=fc?'f-'+fc.c+'-'+fc.seed:r+'-'+s,b0=S.bd[k],b=b0&&b0.g.every((v,i)=>!p[i]||v===p[i])?b0:null,sp=s>=N,lo=sp?N:0,hi=sp?N+SP-1:N-1;
 if(fc){S.fire={c:fc.c,seed:fc.seed};save()}
 G={r,s,k,fc,p,sol,g:b?b.g.slice():p.slice(),nt:b?b.nt.slice():Array(81).fill(0),sel:-1,notes:false,undo:[],hc:-1,done:!!S.cl[k]};
-$('#home').hidden=true;const el=$('#game');el.hidden=false;
+$('#home').hidden=true;document.body.classList.add('playing');const el=$('#game');el.hidden=false;
 let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${sp?'🔥 도전판 '+(s-N+1):(s+1)+'단계'}</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
 for(let i=0;i<81;i++)h+=`<div class="c" tabindex="-1" data-i="${i}"></div>`;
 h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
@@ -374,7 +392,7 @@ if(fc)$('#nx').onclick=newFire;else{$('#prev').onclick=()=>G.s>lo&&openGame(G.r,
 $('#tn').onclick=toggleNotes;$('#tu').onclick=undo;$('#th').onclick=hint;
 $('#te').onclick=()=>{S.err=!S.err;save();paint()};
 paint()}
-function goHome(){G=null;$('#game').hidden=true;$('#home').hidden=false;renderHome()}
+function goHome(){document.body.classList.remove('playing');G=null;$('#game').hidden=true;$('#home').hidden=false;renderHome()}
 const notesHTML=m=>'<div class="nt">'+[1,2,3,4,5,6,7,8,9].map(k=>`<s>${m>>k&1?k:''}</s>`).join('')+'</div>';
 function paint(){
 const sv=G.sel>=0?G.g[G.sel]:0,sr=G.sel/9|0,sc=G.sel%9;
