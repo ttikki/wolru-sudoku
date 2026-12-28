@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>월루스도쿠</title>
+<title>WOLRU SUDOKU</title>
 <style>
 :root{--bg:#eceeef;--pa:#fafafa;--ln:#c9cdd0;--tx:#2f3438;--sub:#7a8288;--ac:#5b7186;--sel:#d5dfe8;--rel:#e8edf1;--same:#c3d0dc;--bad:#c8554c;--gold:#b8934a;--stamp:#a8423a}
 *{box-sizing:border-box}
@@ -78,6 +78,31 @@ input:not([type=range]){font:inherit;font-size:16px;border:1px solid var(--ln);b
 .frow{display:flex;gap:6px;margin:0 0 8px}
 .ch{flex-wrap:wrap;gap:4px 10px}
 @media(max-width:480px){.slots{grid-template-columns:repeat(5,1fr)}.sl{font-size:15px}.wrap{padding:14px 10px 48px}.bar button{padding:7px 9px}.bar .t{order:-1;flex-basis:100%}}
+.sl.sp{border-style:dashed;border-color:var(--stamp)}
+.ch.sp{margin-top:16px}
+.bank{border-top-color:var(--gold)}
+.desk{position:relative;height:150px;border-radius:3px;overflow:hidden;background:linear-gradient(#f3f4f5 0 74%,#e1e4e6 74%)}
+.desk::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:8px;background:#c4bcab}
+.di{position:absolute;line-height:1;white-space:nowrap}
+.shop{margin-top:10px}.shop summary{cursor:pointer;padding:6px 0;font-weight:600}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:6px}
+.it{background:#fff;border:1px solid var(--ln);border-radius:4px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center}
+.it .ie{font-size:30px;line-height:1.1}.it small{color:var(--sub);font-size:11px}
+.it button{padding:5px 8px;font-size:13px}
+.it.have{background:#f3f1ea}.it .ok{color:var(--gold);font-size:13px;font-weight:700}
+.box .pay{color:var(--tx);font-weight:600}.box .pay b{color:var(--gold)}
+.sws{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.sw{padding:4px 7px;font-size:22px;line-height:1.1}
+.big{font-size:56px;line-height:1.2;margin:4px 0}
+.hl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);justify-content:center;margin:0 0 14px}
+.hl input{flex:1;max-width:200px;accent-color:var(--ac);min-width:0}
+.c.wave{animation:wave .7s ease both;animation-delay:calc(var(--d)*40ms)}
+@keyframes wave{0%{background:var(--pa)}40%{background:#e6dbbb}100%{background:var(--pa)}}
+.conf{position:fixed;top:-14px;width:8px;height:12px;z-index:25;pointer-events:none;animation:fall 2s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(540deg)}}
+.pop{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{0%{transform:scale(0)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.c.wave,.conf,.pop{animation:none}.conf{display:none}}
 </style>
 </head>
 <body>
@@ -93,6 +118,7 @@ const $=s=>document.querySelector(s);
 const KEY='wolru-sudoku-v1';
 let S={cl:{},bd:{},st:{},err:true};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d)S=Object.assign(S,d)}catch(e){}
+S.pf=S.pf||{};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 /* ---------- 퍼즐 생성 (시드 고정: 누가 해도 같은 퍼즐) ---------- */
@@ -108,57 +134,201 @@ if(bi<0){n++;if(!sol)sol=g.slice();return n>=lim}
 const d=[];for(let v=1;v<10;v++)if(bm>>v&1)d.push(v);if(rnd)shuffle(d,rnd);
 for(const v of d){g[bi]=v;if(go()){g[bi]=0;return true}}g[bi]=0;return false})();
 return{n,sol}}
+const N=20,UNLOCK=14,SP=3; /* 직급당 단계 수 · 승진 조건 · 임원 도전판 수 */
 const cache={};
-function make(r,s){return makeP((r+1)*10007+s*131+7,RANKS[r].c)}
-function makeP(seed,c){const k=seed+'/'+c;if(cache[k])return cache[k];
-const rd=rng(seed);
-const sol=solve(Array(81).fill(0),1,rd).sol,p=sol.slice();
-const order=shuffle([...Array(81).keys()],rd);let rem=0;const want=81-c;
-for(const i of order){if(rem>=want)break;const v=p[i];p[i]=0;if(solve(p.slice(),2).n===1)rem++;else p[i]=v}
-return cache[k]={p,sol}}
+/* ---------- 논리 풀이기 (찍기 없이 풀리는지 검사) ---------- */
+const UNITS=(()=>{const U=[];for(let r=0;r<9;r++)U.push([...Array(9)].map((_,c)=>r*9+c));for(let c=0;c<9;c++)U.push([...Array(9)].map((_,r)=>r*9+c));for(let b=0;b<9;b++){const u=[];for(let i=0;i<9;i++)u.push((Math.floor(b/3)*3+Math.floor(i/3))*9+(b%3)*3+i%3);U.push(u)}return U})();
+const PEERS=[...Array(81)].map((_,i)=>{const s=new Set();UNITS.forEach(u=>{if(u.includes(i))u.forEach(j=>{if(j!==i)s.add(j)})});return[...s]});
+const bitsOf=m=>{const a=[];for(let v=1;v<10;v++)if(m>>v&1)a.push(v);return a};
+const subsetsOf=(a,k)=>{const o=[];(function f(s,c){if(c.length===k){o.push(c);return}for(let i=s;i<a.length;i++)f(i+1,[...c,a[i]])})(0,[]);return o};
+/* 반환: 풀린 최고 기법 단계(1 기본·2 중급·3 고급), 못 풀면 0. maxT보다 어려운 기법은 쓰지 않음 */
+function logic(puz,maxT,out){
+  const g=puz.slice(),cd=Array(81).fill(0);
+  for(let i=0;i<81;i++)if(!g[i])cd[i]=0x3fe;
+  const place=(i,v)=>{g[i]=v;cd[i]=0;PEERS[i].forEach(j=>{cd[j]&=~(1<<v)})};
+  for(let i=0;i<81;i++)if(g[i]){const v=g[i];g[i]=0;place(i,v)}
+  const elim=(i,m)=>{if(cd[i]&m){cd[i]&=~m;return true}return false};
+  const L1=()=>{
+    for(let i=0;i<81;i++)if(!g[i]){if(cd[i]===0)return null;if(pc(cd[i])===1){place(i,bitsOf(cd[i])[0]);return true}}
+    for(const u of UNITS)for(let v=1;v<10;v++){const p=u.filter(i=>!g[i]&&cd[i]>>v&1);if(p.length===1){place(p[0],v);return true}}
+    return false};
+  const L2=()=>{
+    let ch=false;
+    for(let v=1;v<10;v++){
+      for(let b=18;b<27;b++){const u=UNITS[b],p=u.filter(i=>!g[i]&&cd[i]>>v&1);if(p.length<2)continue;
+        const rs=new Set(p.map(i=>i/9|0)),cs=new Set(p.map(i=>i%9));
+        if(rs.size===1)UNITS[[...rs][0]].forEach(j=>{if(!u.includes(j)&&elim(j,1<<v))ch=true});
+        if(cs.size===1)UNITS[9+[...cs][0]].forEach(j=>{if(!u.includes(j)&&elim(j,1<<v))ch=true})}
+      for(let l=0;l<18;l++){const u=UNITS[l],p=u.filter(i=>!g[i]&&cd[i]>>v&1);if(p.length<2)continue;
+        const bs=new Set(p.map(i=>Math.floor((i/9|0)/3)*3+Math.floor((i%9)/3)));
+        if(bs.size===1)UNITS[18+[...bs][0]].forEach(j=>{if(!u.includes(j)&&elim(j,1<<v))ch=true})}}
+    if(ch)return true;
+    for(const u of UNITS){const emp=u.filter(i=>!g[i]);
+      for(const k of[2,3]){
+        for(const s of subsetsOf(emp,k)){let m=0;s.forEach(i=>m|=cd[i]);if(pc(m)===k)emp.forEach(j=>{if(!s.includes(j)&&elim(j,m))ch=true})}
+        const vs=[1,2,3,4,5,6,7,8,9].filter(v=>emp.some(i=>cd[i]>>v&1));
+        for(const s of subsetsOf(vs,k)){let m=0;s.forEach(v=>m|=1<<v);const cells=emp.filter(i=>cd[i]&m);
+          if(cells.length===k&&s.every(v=>cells.some(i=>cd[i]>>v&1)))cells.forEach(i=>{if(elim(i,~m&cd[i]))ch=true})}}}
+    return ch};
+  const L3=()=>{
+    let ch=false;
+    for(const k of[2,3])for(let v=1;v<10;v++)for(const rowMode of[true,false]){
+      const lines=[...Array(9)].map((_,l)=>({l,p:UNITS[(rowMode?0:9)+l].filter(i=>!g[i]&&cd[i]>>v&1)})).filter(x=>x.p.length>=2&&x.p.length<=k);
+      for(const s of subsetsOf(lines,k)){const cross=new Set();s.forEach(x=>x.p.forEach(i=>cross.add(rowMode?i%9:i/9|0)));
+        if(cross.size===k){const ls=new Set(s.map(x=>x.l));cross.forEach(c=>UNITS[(rowMode?9:0)+c].forEach(j=>{const lj=rowMode?j/9|0:j%9;if(!ls.has(lj)&&elim(j,1<<v))ch=true}))}}}
+    if(ch)return true;
+    const bi=[];for(let i=0;i<81;i++)if(!g[i]&&pc(cd[i])===2)bi.push(i);
+    for(const p of bi){const[a,b]=bitsOf(cd[p]);
+      for(const x of PEERS[p].filter(i=>bi.includes(i))){if(!(cd[x]>>a&1)||cd[x]===cd[p])continue;const c=bitsOf(cd[x]).find(t=>t!==a);if(c===b)continue;
+        for(const y of PEERS[p].filter(i=>bi.includes(i))){if(y===x||cd[y]!==((1<<b)|(1<<c)))continue;
+          PEERS[x].filter(j=>PEERS[y].includes(j)&&j!==p).forEach(j=>{if(elim(j,1<<c))ch=true})}}}
+    return ch};
+  let lv=1;
+  for(let n=0;n<600;n++){
+    if(g.every(v=>v)){if(out)out.push(...g);return lv}
+    const r=L1();if(r===null)return 0;if(r)continue;
+    if(maxT>=2&&L2()){lv=Math.max(lv,2);continue}
+    if(maxT>=3&&L3()){lv=Math.max(lv,3);continue}
+    return 0}
+  return 0}
+
+/* ---------- 찍기 없는 퍼즐 만들기 ---------- */
+function makeP(seed,c,t){const k=seed+'/'+c+'/'+t;if(cache[k])return cache[k];
+const rd=rng(seed),sol=solve(Array(81).fill(0),1,rd).sol,p=sol.slice();
+const order=shuffle([...Array(81).keys()],rd),want=81-c;let rem=0;
+for(const i of order){if(rem>=want)break;const v=p[i];p[i]=0;if(logic(p,t))rem++;else p[i]=v}
+return cache[k]={p,sol,n:81-rem}}
+/* 찍기가 필요한 도전판 (임원 전용) */
+function makeHard(s){const k='h'+s;if(cache[k])return cache[k];
+for(let a=0;;a++){const rd=rng(900001+s*977+a*31),sol=solve(Array(81).fill(0),1,rd).sol,p=sol.slice();
+const order=shuffle([...Array(81).keys()],rd);let n=81;
+for(const i of order){if(n<=24)break;const v=p[i];p[i]=0;if(solve(p.slice(),2).n===1)n--;else p[i]=v}
+if(n<=27&&!logic(p,3))return cache[k]={p,sol,n}}}
+
+/* 목표 숫자 개수에 맞는 판이 나올 때까지 시드를 바꿔 가며 다시 뽑기 (항상 같은 결과) */
+function makeFit(seed,c){for(let a=0;a<60;a++){const r=makeP(seed+a*7919,c,1);if(r.n<=c+1||a===59)return r}}
+function make(r,s){if(r===6&&s>=N)return makeHard(s-N);return makeFit((r+1)*10007+s*131+7,RANKS[r].c)}
 
 /* ---------- 진행도 ---------- */
-const cnt=r=>{let n=0;for(let s=0;s<10;s++)if(S.cl[r+'-'+s])n++;return n};
-const unlocked=r=>r===0||cnt(r-1)>=7;
+const cnt=r=>{let n=0;for(let s=0;s<N;s++)if(S.cl[r+'-'+s])n++;return n};
+const spCnt=()=>{let n=0;for(let s=N;s<N+SP;s++)if(S.cl['6-'+s])n++;return n};
+const unlocked=r=>r===0||cnt(r-1)>=UNLOCK;
 
 /* ---------- 파이어족 / 진행 코드 ---------- */
 const fcode=f=>f.c+'-'+f.seed.toString(36);
 function newFire(){openGame('f',0,{c:S.fv||36,seed:Math.random()*1e9|0})}
 function openCode(t){const m=/^(\d{2})-([0-9a-z]{1,7})$/i.exec(t.trim());if(!m||m[1]<24||m[1]>50){toast('코드를 다시 확인해 주세요');return}openGame('f',0,{c:+m[1],seed:parseInt(m[2],36)})}
-function enc(){return 'WS1-'+RANKS.map((_,r)=>{let b=0;for(let s=0;s<10;s++)if(S.cl[r+'-'+s])b|=1<<s;return b.toString(36).padStart(2,'0')}).join('')+'-'+(S.fc||0).toString(36)}
-function dec(t){const m=/^WS1-([0-9a-z]{14})-([0-9a-z]{1,4})$/i.exec(t.trim());if(!m)return false;const bs=[];
-for(let r=0;r<7;r++){const b=parseInt(m[1].substr(r*2,2),36);if(b>1023)return false;bs.push(b)}
-bs.forEach((b,r)=>{for(let s=0;s<10;s++)if(b>>s&1)S.cl[r+'-'+s]=1;if(cnt(r)===10)S.st[r]=1});
-S.fc=Math.max(S.fc||0,parseInt(m[2],36));return true}
+/* ---------- 성과급 · 상점 (항목 순서는 바꾸지 말고 뒤에만 추가) ---------- */
+const PAY=[2,3,4,5,6,8,10]; /* 직급별 성과급(만 원) · 도전판 20 · 파이어족 5 */
+const ITEMS=[
+{id:'mug',e:'🍵',n:'머그컵',p:5,d:'첫 구매용',css:'left:15%;bottom:30px;font-size:26px'},
+{id:'cactus',e:'🌵',n:'선인장',p:10,d:'월루러의 기본',css:'left:3%;bottom:30px;font-size:34px'},
+{id:'mouse',e:'🖱️',n:'무선 마우스',p:15,d:'딸깍 소리 없음',css:'left:50%;bottom:14px;font-size:22px;z-index:3'},
+{id:'snack',e:'🍫',n:'간식 서랍',p:20,d:'당 충전',css:'left:72%;bottom:30px;font-size:28px'},
+{id:'plant',e:'🪴',n:'몬스테라',p:30,d:'책상에 초록',css:'left:60%;bottom:30px;font-size:42px'},
+{id:'kb',e:'⌨️',n:'기계식 키보드',p:50,d:'청축은 위험해요',css:'left:30%;bottom:12px;font-size:30px;z-index:2'},
+{id:'dual',e:'🖥️',ed:'🖥️🖥️',n:'듀얼 모니터',p:80,d:'책상이 확 달라져요',css:'left:23%;bottom:34px;font-size:44px'},
+{id:'trophy',e:'🏆',n:'우수사원 트로피',p:100,d:'내가 이 구역 에이스',css:'left:80%;bottom:30px;font-size:32px'},
+{id:'chair',e:'💺',n:'인체공학 의자',p:120,d:'허리는 소중해요',css:'left:40%;bottom:0;font-size:40px'},
+{id:'coffee',e:'☕',n:'탕비실 커피머신',p:180,d:'탕비실의 주인',css:'left:7%;bottom:0;font-size:36px'},
+{id:'massage',e:'💆',n:'안마의자',p:250,d:'점심시간의 성지',css:'left:52%;bottom:0;font-size:40px'},
+{id:'resign',e:'🗄️',n:'퇴사 서류함',p:300,d:'아직 낼 생각은 없음',css:'left:87%;bottom:0;font-size:36px'}];
+/* 색상 코드: 0 기본 · 1 흑백 · 2 어둡게 · 3+H 색조(H=0~359) */
+const HUES=[['빨강',0],['주황',25],['노랑',50],['초록',120],['청록',170],['파랑',215],['보라',270],['분홍',320]];
+/* 색조 보정표: 브라우저 필터는 색이 고르게 돌지 않아, 15도 간격으로 실측한 회전값을 보간해서 씀 */
+const TX=[314, 326, 347, 11, 24, 36, 49, 63, 74, 85, 102, 119, 134, 158, 184, 197, 204, 211, 218, 227, 238, 282, 294, 304];
+const cf=n=>{n=n||0;if(n===0)return'';if(n===1)return'grayscale(1)';if(n===2)return'grayscale(1) brightness(.55)';
+const i=((n-3)%360)/15,lo=Math.floor(i)%24,a=TX[lo];let b=TX[(lo+1)%24];if(b<a)b+=360;
+return `sepia(1) saturate(8) hue-rotate(${Math.round((a+(b-a)*(i-Math.floor(i)))%360)}deg)`};
+const spent=()=>ITEMS.reduce((a,it)=>a+(S.own[it.id]?it.p:0),0);
+const cash=()=>S.earn-spent();
+const fmt=n=>n.toLocaleString('ko-KR')+'만 원';
+const payOf=k=>{const[r,s]=k.split('-').map(Number);return s>=N?20:PAY[r]};
+function norm(){S.pf=S.pf||{};S.own=S.own||{};S.fp=S.fp||{};S.col=S.col||{};S.earn=S.earn||0;let add=0;
+if(!S.bf){S.bf=1;for(const k in S.cl)add+=payOf(k);S.earn+=add}return add}
+function payout(base){let m=1;if(Math.random()<.15){const x=Math.random();m=x<.6?2:x<.9?3:5}
+const a=base*m;S.earn+=a;save();
+return `<p class="pay">💰 성과급 <b>+${a}만 원</b>${m>1?` · 🎁 깜짝 보너스 ×${m}!`:''}</p>`}
+let shown=null,shopOpen=false;
+const reduced=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function countUp(el,to){const from=shown===null?to:shown;shown=to;el.textContent=fmt(from);
+if(from===to||reduced()){el.textContent=fmt(to);return}
+const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=fmt(Math.round(from+(to-from)*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0)}
+function deskHTML(){const c=cash();let sc='';
+if(!S.own.dual)sc+='<span class="di" style="left:27%;bottom:30px;font-size:40px">💻</span>';
+ITEMS.forEach(it=>{if(S.own[it.id]){const f=cf(S.col[it.id]);sc+=`<span class="di" data-id="${it.id}" style="${it.css}${f?';filter:'+f:''}">${it.ed||it.e}</span>`}});
+const aff=ITEMS.filter(it=>!S.own[it.id]&&it.p<=c).length;
+const shop=ITEMS.map(it=>{const have=S.own[it.id],f=cf(S.col[it.id]);return `<div class="it${have?' have':''}"><div class="ie"${have&&f?' style="filter:'+f+'"':''}>${it.e}</div><b>${it.n}</b><small>${it.d}</small>${have?`<span class="ok">보유 중 ✓</span><button data-col="${it.id}">🎨 색 바꾸기</button>`:`<button data-buy="${it.id}" ${it.p>c?'disabled':''}>${it.p}만 원</button>`}</div>`}).join('');
+return `<section class="card bank"><div class="ch"><b>💰 성과급 통장</b><span id="cash">${fmt(c)}</span></div><div class="desk" aria-label="내 책상">${sc}</div><details class="shop"${shopOpen?' open':''}><summary>🛒 상점${aff?' · 지금 살 수 있는 물건 '+aff+'개!':''}</summary><div class="items">${shop}</div></details></section>`}
+function bindDesk(el){const d=el.querySelector('.shop');d.ontoggle=()=>{shopOpen=d.open};
+el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+el.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>openColor(b.dataset.col));
+countUp($('#cash'),cash())}
+function buy(id){const it=ITEMS.find(x=>x.id===id);if(!it||S.own[id]||cash()<it.p)return;
+S.own[id]=1;save();renderHome();const e=document.querySelector('.desk [data-id="'+id+'"]');if(e)e.classList.add('pop');toast(it.e+' '+it.n+' 구매 완료!')}
+function openColor(id){const it=ITEMS.find(x=>x.id===id);if(!it||!S.own[id])return;const em=it.ed||it.e;
+const sw=(n,l)=>`<button class="sw" data-c="${n}" aria-label="${l}" title="${l}"><span style="filter:${cf(n)}">${em}</span></button>`;
+const cur=S.col[id]||0;
+modal(`<h3>🎨 ${it.n} 색 바꾸기</h3><div class="big" id="cprev" style="filter:${cf(cur)}">${em}</div><div class="sws">${sw(0,'기본')}${sw(1,'흑백')}${sw(2,'어둡게')}${HUES.map(([l,H])=>sw(3+H,l)).join('')}</div><label class="hl">직접 고르기 <input type="range" id="hue" min="0" max="359" value="${cur>=3?cur-3:0}"></label>`,[['완료',()=>renderHome()]]);
+const set=n=>{S.col[id]=n;save();$('#cprev').style.filter=cf(n);const e=document.querySelector('.desk [data-id="'+id+'"]');if(e)e.style.filter=cf(n)};
+$('#mbox').querySelectorAll('.sw').forEach(b=>b.onclick=()=>set(+b.dataset.c));
+$('#hue').oninput=e=>set(3+ +e.target.value)}
+/* 클리어 연출: 칸이 물결처럼 빛나고 은은한 종이꽃가루 (소리 없음) */
+function celebrate(){if(reduced())return;
+G.cells.forEach((e,i)=>{e.style.setProperty('--d',(i/9|0)+(i%9));e.classList.add('wave')});
+const cols=['#c9a95c','#b8934a','#8fa3b5','#d9d4c9','#a8423a'];
+for(let i=0;i<36;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];
+d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=(1.5+Math.random())+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}
+try{navigator.vibrate&&navigator.vibrate([25,40,25])}catch(e){}}
+function finish(body,btns){celebrate();setTimeout(()=>modal(body,btns),reduced()?0:800)}
+
+/* ---------- 진행 코드 (기기 간 이어하기) ---------- */
+function enc(){return 'WS3-'+RANKS.map((_,r)=>{let b=0;for(let s=0;s<N+SP;s++)if(S.cl[r+'-'+s])b|=1<<s;return b.toString(36).padStart(5,'0')}).join('')+'-'+(S.fc||0).toString(36)+'-'+S.earn.toString(36)+'-'+ITEMS.reduce((a,it,i)=>a|(S.own[it.id]?1<<i:0),0).toString(36)+'-'+ITEMS.map(it=>(S.col[it.id]||0).toString(36).padStart(2,'0')).join('')}
+function dec(t){t=t.trim();let v=3,w=5,mx=1<<23,m=/^WS3-([0-9a-z]{35})-([0-9a-z]{1,4})-([0-9a-z]{1,5})-([0-9a-z]{1,3})-([0-9a-z]{24})$/i.exec(t);
+if(!m){v=2;m=/^WS2-([0-9a-z]{35})-([0-9a-z]{1,4})$/i.exec(t)}
+if(!m){v=1;w=2;mx=1024;m=/^WS1-([0-9a-z]{14})-([0-9a-z]{1,4})$/i.exec(t)}
+if(!m)return false;const bs=[];
+for(let r=0;r<7;r++){const b=parseInt(m[1].substr(r*w,w),36);if(!(b<mx))return false;bs.push(b)}
+let own=0,earn=0;if(v===3){own=parseInt(m[4],36);earn=parseInt(m[3],36);if(!(own<4096))return false}
+bs.forEach((b,r)=>{for(let s=0;s<N+SP;s++)if(b>>s&1){const k=r+'-'+s;if(!S.cl[k]){S.cl[k]=1;if(v<3)S.earn+=payOf(k)}}if(cnt(r)===N)S.pf[r]=1});
+S.fc=Math.max(S.fc||0,parseInt(m[2],36));
+if(v===3){S.earn=Math.max(S.earn,earn);ITEMS.forEach((it,i)=>{if(own>>i&1)S.own[it.id]=1;const c=parseInt(m[5].substr(i*2,2),36);if(c>0&&c<=362)S.col[it.id]=c})}
+S.earn=Math.max(S.earn,spent());return true}
 
 /* ---------- 홈 ---------- */
 function renderHome(){
-let h='<h1>월루스도쿠</h1><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요. <b>Esc</b>나 위기탈출 버튼을 누르면 업무 화면이 나와요. 폰에서는 업무 화면을 두 번 탭하면 돌아와요.</p>';
+let h='<h1>WOLRU SUDOKU</h1><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요.</p>';
+h+=deskHTML();
 RANKS.forEach((R,r)=>{const n=cnt(r),ok=unlocked(r);
-h+=`<section class="card${n===10?' gold':''}${ok?'':' lock'}"><div class="ch"><b>${R.e} ${R.n}</b><span>${ok?n+'/10 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' 7개 이상 클리어하면 열려요'}</span></div><div class="slots">`;
-for(let s=0;s<10;s++)h+=`<button class="sl${S.cl[r+'-'+s]?' done':''}" ${ok?'':'disabled'} data-r="${r}" data-s="${s}" aria-label="${R.n} ${s+1}단계">${s+1}</button>`;
-h+='</div></section>'});
-const fok=cnt(6)>=7,fv=S.fv||36;
-h+=`<section class="card${fok?'':' lock'}"><div class="ch"><b>🏖️ 파이어족</b><span>${fok?'자유 모드 · '+(S.fc||0)+'판 완료':'임원 7개 이상 클리어하면 열려요'}</span></div>`+(fok?`<div class="fire"><label for="fs">주어진 숫자 <b id="fv">${fv}</b>개 <small>(적을수록 어려워요)</small></label><input type="range" id="fs" min="24" max="50" value="${fv}"><div class="frow"><button id="fn">새 퍼즐</button>${S.fire?'<button id="fr">이어하기</button>':''}</div><div class="frow"><input id="fi" placeholder="퍼즐 코드 (예: 36-1a2b3c)" autocomplete="off"><button id="fo">코드로 열기</button></div></div>`:'')+'</section>';
+h+=`<section class="card${n===N?' gold':''}${ok?'':' lock'}"><div class="ch"><b>${R.e} ${R.n}</b><span>${ok?n+'/'+N+' 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' '+UNLOCK+'개 이상 클리어하면 열려요'}</span></div><div class="slots">`;
+for(let s=0;s<N;s++)h+=`<button class="sl${S.cl[r+'-'+s]?' done':''}" ${ok?'':'disabled'} data-r="${r}" data-s="${s}" aria-label="${R.n} ${s+1}단계">${s+1}</button>`;
+h+='</div>';
+if(r===6){h+=`<div class="ch sp"><b>🔥 도전판</b><span>${spCnt()}/${SP} · 선택 · 찍기가 필요할 수 있어요</span></div><div class="slots">`;
+for(let s=N;s<N+SP;s++)h+=`<button class="sl sp${S.cl['6-'+s]?' done':''}" ${ok?'':'disabled'} data-r="6" data-s="${s}" aria-label="임원 도전판 ${s-N+1}">${s-N+1}</button>`;
+h+='</div>'}
+h+='</section>'});
+const fok=cnt(6)>=UNLOCK,fv=S.fv||36;
+h+=`<section class="card${fok?'':' lock'}"><div class="ch"><b>🏖️ 파이어족</b><span>${fok?'자유 모드 · '+(S.fc||0)+'판 완료':'임원 '+UNLOCK+'개 이상 클리어하면 열려요'}</span></div>`+(fok?`<div class="fire"><label for="fs">주어진 숫자 <b id="fv">${fv}</b>개 <small>(적을수록 어려워요 · 찍기 없이 풀려요)</small></label><input type="range" id="fs" min="24" max="50" value="${fv}"><div class="frow"><button id="fn">새 퍼즐</button>${S.fire?'<button id="fr">이어하기</button>':''}</div><div class="frow"><input id="fi" placeholder="퍼즐 코드 (예: 36-1a2b3c)" autocomplete="off"><button id="fo">코드로 열기</button></div></div>`:'')+'</section>';
 h+='<h2>이달의 우수사원</h2><div class="hall">';
-RANKS.forEach((R,r)=>{h+=cnt(r)===10?`<div class="fr on"><b>${R.e} ${R.n}</b><span>이달의 우수사원</span></div>`:`<div class="fr">${R.n}<span>아직 비어 있어요</span></div>`});
+RANKS.forEach((R,r)=>{h+=cnt(r)===N?`<div class="fr on"><b>${R.e} ${R.n}</b><span>이달의 우수사원</span></div>`:`<div class="fr">${R.n}<span>아직 비어 있어요</span></div>`});
+if(spCnt()===SP)h+='<div class="fr on"><b>🔥 도전판 정복</b><span>임원 도전판 3개 완료</span></div>';
 h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 공간이 따로예요. 진행 코드를 복사해 다른 기기에서 붙여넣으면 이어서 할 수 있어요. 합치는 방식이라 기록이 지워지지 않아요.</p><div class="frow"><input id="sc" readonly value="${enc()}"><button id="scp">복사</button></div><div class="frow"><input id="si" placeholder="다른 기기의 진행 코드 붙여넣기" autocomplete="off"><button id="sim">불러오기</button></div>`;
 h+='<div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button id="reset">진행 초기화</button></div>';
-const el=$('#home');el.innerHTML=h;
+const el=$('#home');el.innerHTML=h;bindDesk(el);
 el.querySelectorAll('.sl').forEach(b=>b.onclick=()=>openGame(+b.dataset.r,+b.dataset.s));
 const fs=$('#fs');if(fs){fs.oninput=()=>{S.fv=+fs.value;$('#fv').textContent=fs.value;save()};$('#fn').onclick=newFire;if($('#fr'))$('#fr').onclick=()=>openGame('f',0,S.fire);$('#fo').onclick=()=>openCode($('#fi').value)}
 $('#scp').onclick=()=>{const v=$('#sc').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('진행 코드를 복사했어요'),()=>{$('#sc').select();toast('코드를 길게 눌러 복사하세요')})};
 $('#sim').onclick=()=>{if(dec($('#si').value)){save();renderHome();toast('진행 상황을 합쳤어요')}else toast('코드를 다시 확인해 주세요')};
-$('#reset').onclick=()=>{if(confirm('모든 진행 상황을 지울까요?')){S={cl:{},bd:{},st:{},err:true};save();renderHome()}}}
+$('#reset').onclick=()=>{if(confirm('모든 진행 상황을 지울까요?')){S={cl:{},bd:{},st:{},pf:{},err:true};shown=null;norm();save();renderHome()}}}
 
 /* ---------- 게임 ---------- */
 let G=null;
 function openGame(r,s,fc){
-const {p,sol}=fc?makeP(fc.seed,fc.c):make(r,s),k=fc?'f-'+fc.c+'-'+fc.seed:r+'-'+s,b=S.bd[k];
+const {p,sol}=fc?makeFit(fc.seed,fc.c):make(r,s),k=fc?'f-'+fc.c+'-'+fc.seed:r+'-'+s,b0=S.bd[k],b=b0&&b0.g.every((v,i)=>!p[i]||v===p[i])?b0:null,sp=s>=N,lo=sp?N:0,hi=sp?N+SP-1:N-1;
 if(fc){S.fire={c:fc.c,seed:fc.seed};save()}
 G={r,s,k,fc,p,sol,g:b?b.g.slice():p.slice(),nt:b?b.nt.slice():Array(81).fill(0),sel:-1,notes:false,undo:[],hc:-1,done:!!S.cl[k]};
 $('#home').hidden=true;const el=$('#game');el.hidden=false;
-let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${s+1}단계</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
+let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${sp?'🔥 도전판 '+(s-N+1):(s+1)+'단계'}</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
 for(let i=0;i<81;i++)h+=`<div class="c" tabindex="-1" data-i="${i}"></div>`;
 h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
 h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn" title="단축키 M">메모</button><button id="tu" title="단축키 Ctrl+Z">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>M: 메모 · Ctrl+Z: 되돌리기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
@@ -166,7 +336,7 @@ el.innerHTML=h;G.cells=[...el.querySelectorAll('.c')];
 G.cells.forEach(c=>c.onclick=()=>{G.sel=+c.dataset.i;paint()});
 el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>put(+b.dataset.v));
 $('#back').onclick=goHome;$('#bk').onclick=toggleBoss;
-if(fc)$('#nx').onclick=newFire;else{$('#prev').onclick=()=>G.s>0&&openGame(G.r,G.s-1);$('#next').onclick=()=>G.s<9&&openGame(G.r,G.s+1)}
+if(fc)$('#nx').onclick=newFire;else{$('#prev').onclick=()=>G.s>lo&&openGame(G.r,G.s-1);$('#next').onclick=()=>G.s<hi&&openGame(G.r,G.s+1)}
 $('#tn').onclick=toggleNotes;$('#tu').onclick=undo;$('#th').onclick=hint;
 $('#te').onclick=()=>{S.err=!S.err;save();paint()};
 paint()}
@@ -201,20 +371,27 @@ function hint(){
 const bad=G.g.findIndex((v,i)=>v&&!G.p[i]&&v!==G.sol[i]);
 if(bad>=0){G.sel=G.hc=bad;paint();toast('이 칸의 숫자를 다시 확인해 보세요');return}
 if(G.hc>=0&&G.sel===G.hc&&!G.g[G.hc]){G.undo.push({g:G.g.slice(),nt:G.nt.slice()});G.g[G.hc]=G.sol[G.hc];G.nt[G.hc]=0;G.hc=-1;persist();paint();check();return}
-let bi=-1,bk=10;for(let i=0;i<81;i++)if(!G.g[i]){const k=pc(cands(G.g,i));if(k<bk){bk=k;bi=i}}
+let bi=-1,bk=10,hid=false;for(let i=0;i<81;i++)if(!G.g[i]){const k=pc(cands(G.g,i));if(k<bk){bk=k;bi=i}}
+if(bk>1){out:for(const u of UNITS)for(let v=1;v<10;v++){let cell=-1,c=0;for(const i of u){if(G.g[i]===v){c=-1;break}if(!G.g[i]&&cands(G.g,i)>>v&1){c++;cell=i}}if(c===1){bi=cell;hid=true;break out}}}
 if(bi<0)return;G.sel=G.hc=bi;paint();
-toast(bk===1?'이 칸에 들어갈 수 있는 숫자는 하나뿐이에요. 힌트를 한 번 더 누르면 채워요':'이 칸부터 살펴보세요. 힌트를 한 번 더 누르면 채워요')}
+toast(bk===1?'이 칸에 들어갈 수 있는 숫자는 하나뿐이에요. 힌트를 한 번 더 누르면 채워요':hid?'어떤 숫자가 한 줄·한 칸·한 박스에서 들어갈 자리가 여기뿐이에요. 한 번 더 누르면 채워요':'이 칸부터 살펴보세요. 힌트를 한 번 더 누르면 채워요')}
 function check(){
-if(G.g.some((v,i)=>v!==G.sol[i]))return;
-if(G.fc){S.fc=(S.fc||0)+1;delete S.bd[G.k];S.fire=null;save();G.done=true;modal(`<h3>🏖️ ${S.fc}번째 퍼즐 완료</h3><p>수고하셨습니다. 여유롭게 즐기세요.</p>`,[['목록으로',goHome],['새 퍼즐',newFire]]);return}
+if(G.finishing||G.g.some((v,i)=>v!==G.sol[i]))return;
+G.finishing=true;
+if(G.fc){const first=!S.fp[G.k];let pay='';if(first){S.fp[G.k]=1;S.fc=(S.fc||0)+1;pay=payout(5)}
+delete S.bd[G.k];S.fire=null;save();G.done=true;
+finish(`<h3>🏖️ ${S.fc}번째 퍼즐 완료</h3><p>${first?'수고하셨습니다. 여유롭게 즐기세요.':'이미 풀었던 판이에요. 다시 풀어도 좋아요.'}</p>${pay}`,[['목록으로',goHome],['새 퍼즐',newFire]]);return}
 const {r,s,k}=G,first=!S.cl[k];S.cl[k]=1;delete S.bd[k];
+if(s>=N){const pay=first?payout(20):'';save();G.done=true;
+finish(`<h3>🔥 도전판 ${s-N+1} 클리어!</h3><p>찍기가 필요할 수 있는 판이었는데 해냈어요. 도전판 ${spCnt()}/${SP} 완료.</p>${pay}`,[['목록으로',goHome],...(s<N+SP-1?[['다음 도전판',()=>openGame(r,s+1)]]:[])]);return}
 const n=cnt(r),R=RANKS[r];let body='';
-if(n===10&&!S.st[r]){S.st[r]=1;
+if(n===N&&!S.pf[r]){S.pf[r]=1;
 body=`<div class="stamp">결재 완료</div><h3>${R.e} ${R.n} 만점 평가</h3><p>${R.n} 직급을 모두 풀었어요. 사원증이 금테로 바뀌고, 이달의 우수사원에 올랐어요.</p>`}
-else if(first&&n===7&&r<6){body=`<h3>승진을 축하합니다! ${RANKS[r+1].e}</h3><p>${RANKS[r+1].n} 달성. 다음 직급이 열렸어요. 남은 ${R.n} 단계는 천천히 풀어도 돼요.</p>`}
+else if(first&&n===UNLOCK&&r<6){body=`<h3>승진을 축하합니다! ${RANKS[r+1].e}</h3><p>${RANKS[r+1].n} 달성. 다음 직급이 열렸어요. 남은 ${R.n} 단계는 천천히 풀어도 돼요.</p>`}
 else body=`<h3>${R.e} ${R.n} ${s+1}단계 완료</h3><p>수고하셨습니다. 쉬엄쉬엄 하세요.</p>`;
+if(first)body+=payout(PAY[r]);
 save();G.done=true;
-modal(body,[['목록으로',goHome],...(s<9?[['다음 단계',()=>openGame(r,s+1)]]:[])])}
+finish(body,[['목록으로',goHome],...(s<N-1?[['다음 단계',()=>openGame(r,s+1)]]:[])])}
 
 /* ---------- 모달 / 토스트 ---------- */
 function modal(h,btns){const b=$('#mbox');b.innerHTML=h+'<div class="bt"></div>';
@@ -252,7 +429,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;renderHome();
+buildBoss();$('#boss').ondblclick=toggleBoss;const added=norm();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');
 </script>
 </body>
 </html>
