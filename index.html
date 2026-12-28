@@ -108,6 +108,18 @@ input:not([type=range]){font:inherit;font-size:16px;border:1px solid var(--ln);b
 .pop{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes popin{0%{transform:scale(0)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.c.wave,.conf,.pop,.di.cat{animation:none}.conf{display:none}}
+.desk.gold{box-shadow:inset 0 0 0 2px #c9a95c,0 0 14px rgba(201,169,92,.45)}
+.desk.gold::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.6) 50%,transparent 60%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.spk{position:absolute;z-index:5;font-style:normal;font-size:12px;font-size:3.6cqw;pointer-events:none;animation:twinkle 2.6s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+.desk.beach{background:linear-gradient(#cfe6f3 0 50%,#9fd0e6 50% 78%,#e8d9b0 78%)}
+.desk.beach::before{display:none}
+.vrow{margin:8px 0 0;text-align:center}
+.spbox{margin-top:10px;border:1px dashed var(--ln);border-radius:4px;padding:12px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;background:#fff}
+.spbox.ok{border:2px solid var(--gold);background:#f8f3e4}
+.spbox .ie{font-size:30px;line-height:1.1}.spbox small{color:var(--sub);font-size:12px}
+@media (prefers-reduced-motion:reduce){.desk.gold::after{display:none}.spk{animation:none;opacity:.9}}
 </style>
 </head>
 <body>
@@ -270,13 +282,24 @@ if(!S.own.dual)sc+='<span class="di" style="'+P(28,8.9,12)+'">💻</span>';
 ITEMS.forEach(it=>{if(S.own[it.id]){const f=cf(S.col[it.id]);sc+=`<span class="di${it.cls?' '+it.cls:''}" data-id="${it.id}" style="${it.css}${f?';filter:'+f:''}">${it.ed||it.e}</span>`}});
 const aff=ITEMS.filter(it=>!S.own[it.id]&&it.p<=c).length;
 const shop=[...ITEMS].sort((x,y)=>x.p-y.p).map(it=>{const have=S.own[it.id],f=cf(S.col[it.id]);return `<div class="it${have?' have':''}"><div class="ie"${have&&f?' style="filter:'+f+'"':''}>${it.e}</div><b>${it.n}</b><small>${it.d}</small>${have?`<span class="ok">보유 중 ✓</span><button data-col="${it.id}">🎨 색 바꾸기</button>`:`<button data-buy="${it.id}" ${it.p>c?'disabled':''}>${it.p}만 원</button>`}</div>`}).join('');
-return `<section class="card bank"><div class="ch"><b>💰 성과급 통장</b><span id="cash">${fmt(c)}</span></div><div class="desk" aria-label="내 책상">${sc}</div><details class="shop"${shopOpen?' open':''}><summary>🛒 상점${aff?' · 지금 살 수 있는 물건 '+aff+'개!':''}</summary><div class="items">${shop}</div></details></section>`}
+const all=allOwned(),beach=all&&S.vac,own=ITEMS.filter(it=>S.own[it.id]).length;
+const spark=all?[[10,16],[33,30],[52,10],[71,26],[90,14],[44,38]].map(([l,t],k)=>`<i class="spk" style="left:${l}%;top:${t}%;animation-delay:${k*.55}s">✨</i>`).join(''):'';
+const box=all?`<div class="spbox ok"><div class="ie">📦</div><b>퇴사 박스</b><small>풀옵션 달성 보상 · 눌러서 휴양지로 떠나요</small><button data-vac="1">${beach?'🏢 사무실로 돌아가기':'🏖️ 휴양지 보기'}</button></div>`:`<div class="spbox"><div class="ie">🔒</div><b>특별 아이템</b><small>상점 아이템을 전부 사면 열려요 (${own}/${ITEMS.length})</small></div>`;
+return `<section class="card bank"><div class="ch"><b>💰 성과급 통장</b><span id="cash">${fmt(c)}</span></div><div class="desk${all?' gold':''}${beach?' beach':''}" aria-label="내 책상">${beach?beachHTML():sc}${spark}</div>${all?`<div class="vrow"><button data-vac="1">${beach?'🏢 사무실로 돌아가기':'📦 퇴사 박스 열기'}</button></div>`:''}<details class="shop"${shopOpen?' open':''}><summary>🛒 상점${aff?' · 지금 살 수 있는 물건 '+aff+'개!':''}</summary><div class="items">${shop}</div>${box}</details></section>`}
+const allOwned=()=>ITEMS.every(it=>S.own[it.id]);
+function beachHTML(){return [['☀️',P(78,30,10)],['☁️',P(18,33,9)],['⛵',P(36,14,8)],['🏝️',P(58,12,11)],['🌴',P(4,3,16)],['🌴',P(87,3,14)],['🏖️',P(19,1,12)],['🍹',P(42,1.5,8)],['🕶️',P(66,2,6)],...(S.own.cat?[['🐈',P(52,2,8),'cat']]:[])].map(([e,c,id])=>{const f=id?cf(S.col[id]):'';return `<span class="di" style="${c}${f?';filter:'+f:''}">${e}</span>`}).join('')}
+function toggleVac(){S.vac=!S.vac;save();renderHome();if(S.vac)toast('휴양지에 도착했어요 🏖️')}
+function confetti(){if(reduced())return;const cols=['#c9a95c','#b8934a','#8fa3b5','#d9d4c9','#a8423a'];
+for(let i=0;i<36;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];
+d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=(1.5+Math.random())+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}
 function bindDesk(el){const d=el.querySelector('.shop');d.ontoggle=()=>{shopOpen=d.open};
 el.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
 el.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>openColor(b.dataset.col));
+el.querySelectorAll('[data-vac]').forEach(b=>b.onclick=toggleVac);
 countUp($('#cash'),cash())}
 function buy(id){const it=ITEMS.find(x=>x.id===id);if(!it||S.own[id]||cash()<it.p)return;
-S.own[id]=1;save();renderHome();const e=document.querySelector('.desk [data-id="'+id+'"]');if(e)e.classList.add('pop');toast(it.e+' '+it.n+' 구매 완료!')}
+S.own[id]=1;const first=allOwned()&&!S.boxSeen;if(first)S.boxSeen=1;save();renderHome();const e=document.querySelector('.desk [data-id="'+id+'"]');if(e)e.classList.add('pop');toast(it.e+' '+it.n+' 구매 완료!');
+if(first){confetti();modal('<div class="big">📦</div><h3>🎉 풀옵션 달성!</h3><p>상점 아이템을 전부 모았어요. 특별 아이템 <b>퇴사 박스</b>가 무료로 도착했어요.</p>',[['휴양지 구경하기',()=>{S.vac=true;save();renderHome()}],['나중에',()=>{}]])}}
 function openColor(id){const it=ITEMS.find(x=>x.id===id);if(!it||!S.own[id])return;const em=it.ed||it.e;
 const sw=(n,l)=>`<button class="sw" data-c="${n}" aria-label="${l}" title="${l}"><span style="filter:${cf(n)}">${em}</span></button>`;
 const cur=S.col[id]||0;
