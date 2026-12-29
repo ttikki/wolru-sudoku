@@ -945,6 +945,10 @@ const CA=[
 {k:'ex',s:'h',n:'탐험 모자',d:'정글탐험 기념품',w:{p:'jungle'}}];
 const accOk=a=>a.w.r!==undefined?!!S.pf[a.w.r]:a.w.p==='beach'?allOwned():!!(S.pw&&S.pw[a.w.p]);
 const accHow=a=>a.w.r!==undefined?RANKS[a.w.r].n+' 직급을 다 풀면':a.w.p==='beach'?'퇴사 박스를 열면':plOf(a.w.p).n+'에 가면';
+const markAcc=()=>{let b=S.sa|0;CA.forEach((a,i)=>{if(accOk(a))b|=1<<i});S.sa=b};
+const accNew=()=>{const old=S.sa|0,l=CA.filter((a,i)=>accOk(a)&&!(old>>i&1));markAcc();return l};
+function accModal(list){if(!list.length)return;const [M,A]=colOf('cat');
+modal(`<h3>🎀 새 고양이 소품</h3><p style="margin:6px 0">${S.own.cat?'사무실에서 고양이를 눌러 꾸며 보세요.':'책상 고양이를 사면 꾸밀 수 있어요.'}</p><div class="swg3">${list.map(a=>`<div class="swc">${pxIcon(catKey(),M,A,coatX(a.k),colP())}<b>${a.n}</b><small>${a.w.r!==undefined?RANKS[a.w.r].n+' 완주':a.w.p==='beach'?'퇴사 박스':plOf(a.w.p).n}</small></div>`).join('')}</div>`,[['확인',()=>{}]])}
 const wearOf=()=>['h','f'].map(sl=>{const a=CA.find(x=>x.k===(S.ac&&S.ac[sl]));return a&&a.s===sl&&accOk(a)?a.k:''}).filter(Boolean).join('+')||undefined;
 function openCatStyle(){if(!S.own.cat)return;S.ac=S.ac||{};const [M,A]=colOf('cat');
 const card=a=>{const ok=accOk(a);return `<button class="swc${S.ac[a.s]===a.k?' on':''}${ok?'':' lk'}" data-a="${a.k}">${pxIcon(catKey(),M,A,coatX(a.k),colP())}<b>${ok?a.n:'???'}</b><small>${ok?a.d:accHow(a)}</small></button>`};
@@ -958,7 +962,7 @@ const totalClr=()=>Object.keys(S.cl).length+(S.fc||0);
 function catchUp(){const tot=totalClr();S.cc=S.cc|0;if(tot<=S.cc)return [];const debt=tot-S.cc,n=Math.floor(debt/5);S.cc=tot-debt%5;S.fd=S.fd|0;
 const got=[];for(let k=0;k<n;k++){const miss=VAR.map((_,i)=>i).filter(i=>!hasVar(i));if(!miss.length){S.earn+=3;continue}const i=miss[Math.random()*miss.length|0];S.fd|=1<<i;got.push(i)}
 S.cc=tot;return got}
-function giftModal(got){if(!got.length)return;modal(`<h3>🎁 업데이트 선물</h3><p style="margin:6px 0">지금까지 푼 판만큼 새 모양을 받았어요.<br>산 물건을 눌러서 바꿔 보세요.</p><div class="swg">${got.map(i=>{const f=VAR[i],[M,A]=colOf(f.b);return `<div class="swc">${pxIcon(f.s,M,A)}<b>${f.n}</b><small>${itOf(f.b).n}${S.own[f.b]?'':' · 아직 안 샀어요'}</small></div>`}).join('')}</div>`,[['확인',()=>{}]])}
+function giftModal(got,next){if(!got.length)return;modal(`<h3>🎁 업데이트 선물</h3><p style="margin:6px 0">지금까지 푼 판만큼 새 모양을 받았어요.<br>산 물건을 눌러서 바꿔 보세요.</p><div class="swg">${got.map(i=>{const f=VAR[i],[M,A]=colOf(f.b);return `<div class="swc">${pxIcon(f.s,M,A)}<b>${f.n}</b><small>${itOf(f.b).n}${S.own[f.b]?'':' · 아직 안 샀어요'}</small></div>`}).join('')}</div>`,[['확인',()=>{if(next)next()}]])}
 function dropHTML(){S.fd=S.fd|0;S.dm=S.dm|0;S.cc=totalClr();
 if(S.dm<7&&Math.random()>=.12){S.dm++;save();return ''}
 const miss=VAR.map((_,i)=>i).filter(i=>!hasVar(i));
@@ -976,7 +980,7 @@ const cards=list.map(p=>{const have=plOk(p.id),on=cur===p.id;return `<div class=
 modal(`<h3>🗺️ 어디로 갈까요?</h3><p class="pcash">💰 ${fmt(c)}</p><div class="pgrid">${cards}</div>`,[['닫기',()=>{}]]);
 const mb=$('#mbox');
 mb.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.pl=b.dataset.go;save();$('#modal').classList.remove('on');renderHome();toast(plOf(S.pl).n+'에 도착했어요')});
-mb.querySelectorAll('[data-pbuy]').forEach(b=>b.onclick=()=>{const id=b.dataset.pbuy,q=plOf(id);if(S.pw[id]||cash()<q.p)return;S.pw[id]=1;S.pl=id;save();$('#modal').classList.remove('on');renderHome();confetti();toast(q.n+' 잠금 해제! 바로 도착했어요'+(CA.some(a=>a.w.p===id)?' · 기념 소품도 받았어요':''))})}
+mb.querySelectorAll('[data-pbuy]').forEach(b=>b.onclick=()=>{const id=b.dataset.pbuy,q=plOf(id);if(S.pw[id]||cash()<q.p)return;S.pw[id]=1;markAcc();S.pl=id;save();$('#modal').classList.remove('on');renderHome();confetti();toast(q.n+' 잠금 해제! 바로 도착했어요'+(CA.some(a=>a.w.p===id)?' · 기념 소품도 받았어요':''))})}
 function confetti(){if(reduced())return;const cols=['#c9a95c','#b8934a','#8fa3b5','#d9d4c9','#a8423a'];
 for(let i=0;i<36;i++){const d=document.createElement('i');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cols[i%5];
 d.style.animationDelay=Math.random()*.5+'s';d.style.animationDuration=(1.5+Math.random())+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3400)}}
@@ -1147,7 +1151,7 @@ const {r,s,k}=G,first=!S.cl[k];S.cl[k]=1;delete S.bd[k];
 if(s>=N){const pay=first?payout(20)+dropHTML():'';save();G.done=true;
 finish(`<h3>🔥 도전판 ${s-N+1} 클리어!</h3><p>찍기가 필요할 수 있는 판이었는데 해냈어요. 도전판 ${spCnt()}/${SP} 완료.</p>${pay}`,[['목록으로',goHome],...(s<N+SP-1?[['다음 도전판',()=>openGame(r,s+1)]]:[])]);return}
 const n=cnt(r),R=RANKS[r];let body='';
-if(n===N&&!S.pf[r]){S.pf[r]=1;
+if(n===N&&!S.pf[r]){S.pf[r]=1;markAcc();
 body=`<div class="stamp">결재 완료</div><h3>${R.e} ${R.n} 만점 평가</h3><p>${R.n} 직급을 모두 풀었어요. 사원증이 금테로 바뀌고, 이달의 우수사원에 올랐어요.</p><p>🎀 고양이 소품 <b>${CA.find(a=>a.w.r===r).n}</b>을(를) 받았어요. 사무실에서 고양이를 눌러 꾸며 보세요.</p>`}
 else if(first&&n===UNLOCK&&r<6){body=`<h3>승진을 축하합니다! ${RANKS[r+1].e}</h3><p>${RANKS[r+1].n} 달성. 다음 직급이 열렸어요. 남은 ${R.n} 단계는 천천히 풀어도 돼요.</p>`}
 else body=`<h3>${R.e} ${R.n} ${s+1}단계 완료</h3><p>수고하셨습니다. 쉬엄쉬엄 하세요.</p>`;
@@ -1191,7 +1195,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const added=norm(),gift=catchUp();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');if(gift.length)setTimeout(()=>giftModal(gift),added>0?1800:300);
+buildBoss();$('#boss').ondblclick=toggleBoss;const added=norm(),gift=catchUp(),nacc=accNew();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');const d0=added>0?1800:300;if(gift.length)setTimeout(()=>giftModal(gift,()=>accModal(nacc)),d0);else if(nacc.length)setTimeout(()=>accModal(nacc),d0);
 </script>
 </body>
 </html>
