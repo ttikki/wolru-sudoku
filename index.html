@@ -72,6 +72,7 @@ h2{font-size:15px;margin:26px 0 8px}
 .xg td.n{text-align:right}.xg td.hd{font-weight:700;background:#e8f0e9}
 .xs{border-top:1px solid #d4d4d4;background:#f3f3f3;padding:5px 12px;display:flex;gap:18px}
 .xs b{background:#fff;padding:2px 12px;border-bottom:2px solid #217346}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h1{margin-right:auto}
 #gset{padding:5px 9px;font-size:18px;line-height:1}
@@ -1256,7 +1257,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-g';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-a';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
