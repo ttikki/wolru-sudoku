@@ -73,6 +73,16 @@ h2{font-size:15px;margin:26px 0 8px}
 .xs{border-top:1px solid #d4d4d4;background:#f3f3f3;padding:5px 12px;display:flex;gap:18px}
 .xs b{background:#fff;padding:2px 12px;border-bottom:2px solid #217346}
 html{-webkit-text-size-adjust:100%}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.top h1{margin-right:auto}
+#gset{padding:5px 9px;font-size:18px;line-height:1}
+.c.bad::after{content:'×';position:absolute;top:0;right:3px;font-size:13px;font-weight:700;line-height:1.1;color:var(--bad)}
+html.hc{--sub:#4a5258;--ln:#8d949a;--tx:#1b1f22;--ac:#3a4f63;--sel:#bdd0e1;--rel:#dfe7ee;--same:#a9bfd3;--bad:#a8261e}
+html.hc .fr{color:#656c72}html.hc .c.bad{background:#efcfcb}html.hc .c.lst{box-shadow:inset 0 0 0 2px #7fa874}html.hc .nt{color:#3b4349}
+html.fs1 #home h1,html.fs1 #home .lead,html.fs1 #home h2,html.fs1 #home .card,html.fs1 #home .hall,html.fs1 #home .foot,html.fs1 .box{zoom:1.15}
+html.fs1 #home .top h1{zoom:1}html.fs1 #home .top h1{font-size:25px}
+html.fs1 .pad button{font-size:21px}html.fs1 .c{font-size:clamp(20px,6vw,30px)}html.fs1 .nt{font-size:clamp(9px,2.6vw,12px)}html.fs1 #toast{font-size:16px}
+.uis{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}.uis button.on{background:var(--sel);border-color:var(--ac);font-weight:700}
+.uil{font-size:14px;margin:10px 0 2px;text-align:left}.uil small{color:var(--sub)}
 button,.c{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 input:not([type=range]){font:inherit;font-size:16px;border:1px solid var(--ln);border-radius:3px;padding:7px 10px;background:#fff;min-width:0;flex:1;color:var(--tx)}
 .fire{display:flex;flex-direction:column;gap:10px}
@@ -911,7 +921,7 @@ const placeStyle=id=>isRes(id)?'':id==='office'?sceneBg():'background:'+{home:'#
 const placeThumb=id=>`<div class="desk pt${isRes(id)?' pl-'+id:''}" style="${placeStyle(id)}">${placeInner(id,()=>true)}</div>`;
 
 const payOf=k=>{const[r,s]=k.split('-').map(Number);return s>=N?20:PAY[r]};
-function norm(){S.pw=S.pw&&typeof S.pw==='object'?S.pw:{};for(const k in S.pw)if(!PBIT.includes(k))delete S.pw[k];if(S.vac&&!S.pl)S.pl='beach';delete S.vac;if(!PLACES.some(q=>q.id===S.pl))S.pl='office';S.pf=S.pf||{};S.own=S.own||{};S.fp=S.fp||{};S.col=S.col||{};S.earn=S.earn||0;S.lh=S.lh===1?1:0;S.fd=(S.fd|0)&524287;S.ac=S.ac&&typeof S.ac==='object'?S.ac:{};['h','f'].forEach(sl=>{const a=CA.find(x=>x.k===S.ac[sl]);if(!a||a.s!==sl)delete S.ac[sl]});S.sv=S.sv&&typeof S.sv==='object'?S.sv:{};VAR.forEach((f,i)=>{if(S.sv[f.b]&&!(S.fd>>i&1))delete S.sv[f.b]});S.dm=Math.max(0,Math.min(7,S.dm|0));S.coat=[0,1,2,3].includes(S.coat)?S.coat:0;S.earn=Math.max(S.earn,spent());for(const k in S.col)if(!S.col[k]||typeof S.col[k]!=='object')delete S.col[k];let add=0;
+function norm(){S.pw=S.pw&&typeof S.pw==='object'?S.pw:{};for(const k in S.pw)if(!PBIT.includes(k))delete S.pw[k];if(S.vac&&!S.pl)S.pl='beach';delete S.vac;if(!PLACES.some(q=>q.id===S.pl))S.pl='office';S.pf=S.pf||{};S.own=S.own||{};S.fp=S.fp||{};S.col=S.col||{};S.earn=S.earn||0;S.lh=S.lh===1?1:0;S.fd=(S.fd|0)&524287;S.ac=S.ac&&typeof S.ac==='object'?S.ac:{};['h','f'].forEach(sl=>{const a=CA.find(x=>x.k===S.ac[sl]);if(!a||a.s!==sl)delete S.ac[sl]});S.sv=S.sv&&typeof S.sv==='object'?S.sv:{};VAR.forEach((f,i)=>{if(S.sv[f.b]&&!(S.fd>>i&1))delete S.sv[f.b]});S.dm=Math.max(0,Math.min(7,S.dm|0));S.ui={fs:S.ui&&S.ui.fs?1:0,hc:S.ui&&S.ui.hc?1:0};S.coat=[0,1,2,3].includes(S.coat)?S.coat:0;S.earn=Math.max(S.earn,spent());for(const k in S.col)if(!S.col[k]||typeof S.col[k]!=='object')delete S.col[k];let add=0;
 if(!S.bf){S.bf=1;for(const k in S.cl)add+=payOf(k);S.earn+=add}return add}
 function payout(base){let m=1;if(Math.random()<.15){const x=Math.random();m=x<.6?2:x<.9?3:5}
 const a=base*m;S.earn+=a;save();
@@ -1083,7 +1093,7 @@ S.earn=Math.max(S.earn,spent());if(v>=6)S.cc=Math.max(S.cc|0,totalClr());else{co
 
 /* ---------- 홈 ---------- */
 function renderHome(){
-let h='<h1>WOLRU SUDOKU</h1><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요.</p>';
+let h='<div class="top"><h1>WOLRU SUDOKU</h1><button id="gset" aria-label="보기 설정" title="보기 설정">⚙️</button></div><p class="lead">시간 제한도, 실패도 없어요. 풀고 싶을 때 한 판씩 푸세요.</p>';
 h+=deskHTML();
 RANKS.forEach((R,r)=>{const n=cnt(r),ok=unlocked(r),full=n===N;
 const info=ok?n+'/'+N+' 완료 · 주어진 숫자 약 '+R.c+'개':RANKS[r-1].n+' '+UNLOCK+'개 이상 클리어하면 열려요';
@@ -1100,15 +1110,37 @@ h+=`<section class="card${fok?'':' lock'}"><div class="ch"><b>🏖️ 파이어�
 h+='<h2>이달의 우수사원</h2><div class="hall">';
 RANKS.forEach((R,r)=>{h+=cnt(r)===N?`<div class="fr on"><b>${R.e} ${R.n}</b><span>이달의 우수사원</span></div>`:`<div class="fr">${R.n}<span>아직 비어 있어요</span></div>`});
 if(spCnt()===SP)h+='<div class="fr on"><b>🔥 도전판 정복</b><span>임원 도전판 3개 완료</span></div>';
-h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 공간이 따로예요. 진행 코드를 복사해 다른 기기에서 붙여넣으면 이어서 할 수 있어요. 합치는 방식이라 기록이 지워지지 않아요.</p><div class="frow"><input id="sc" readonly value="${enc()}"><button id="scp">복사</button></div><div class="frow"><input id="si" placeholder="다른 기기의 진행 코드 붙여넣기" autocomplete="off"><button id="sim">불러오기</button></div>`;
+h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 공간이 따로예요. 진행 코드를 내보내서 다른 기기에서 불러오면 이어서 할 수 있어요. 합치는 방식이라 기록이 지워지지 않아요.</p><div class="frow"><input id="sc" readonly value="${enc()}" aria-label="내 진행 코드"><button id="scp">복사</button><button id="ssh">내보내기</button></div><div class="frow"><input id="si" placeholder="다른 기기의 진행 코드 붙여넣기" autocomplete="off" aria-label="불러올 진행 코드"><button id="spt">붙여넣기</button><button id="sim">불러오기</button></div><div class="frow"><button id="fsave">파일로 저장</button><button id="fload">파일 불러오기</button><input type="file" id="ff" accept=".txt,text/plain" hidden></div>`;
 h+='<div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button id="reset">진행 초기화</button></div>';
 const el=$('#home');el.innerHTML=h;bindDesk(el);
 el.querySelectorAll('.sl').forEach(b=>b.onclick=()=>openGame(+b.dataset.r,+b.dataset.s));
 el.querySelectorAll('details.rk').forEach(d=>d.ontoggle=()=>{d.open?openR.add(+d.dataset.r):openR.delete(+d.dataset.r)});
 const fs=$('#fs');if(fs){fs.oninput=()=>{S.fv=+fs.value;$('#fv').textContent=fs.value;save()};$('#fn').onclick=newFire;if($('#fr'))$('#fr').onclick=()=>openGame('f',0,S.fire);$('#fo').onclick=()=>openCode($('#fi').value)}
+$('#gset').onclick=openUI;
 $('#scp').onclick=()=>{const v=$('#sc').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('진행 코드를 복사했어요'),()=>{$('#sc').select();toast('코드를 길게 눌러 복사하세요')})};
-$('#sim').onclick=()=>{if(dec($('#si').value)){save();renderHome();toast('진행 상황을 합쳤어요')}else toast('코드를 다시 확인해 주세요')};
+$('#ssh').onclick=shareCode;
+$('#spt').onclick=()=>{(navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(t=>{const c=pickCode(t);if(c){$('#si').value=c;toast('붙여넣었어요. 불러오기를 눌러 주세요')}else toast('복사한 진행 코드가 없어요')},()=>toast('붙여넣기가 막혔어요. 입력칸을 길게 눌러 붙여넣어 주세요'))};
+$('#sim').onclick=()=>{const c=pickCode($('#si').value);if(c&&dec(c)){save();renderHome();toast('진행 상황을 합쳤어요')}else toast('코드를 다시 확인해 주세요')};
+$('#fsave').onclick=saveFile;
+$('#fload').onclick=()=>$('#ff').click();
+$('#ff').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>20000){toast('진행 코드 파일이 아니에요');return}const r=new FileReader();r.onload=()=>{const c=pickCode(String(r.result));if(c&&dec(c)){save();renderHome();toast('파일의 진행 상황을 합쳤어요')}else toast('파일에서 진행 코드를 찾지 못했어요')};r.readAsText(f)};
 $('#reset').onclick=()=>{if(confirm('모든 진행 상황을 지울까요?')){S={cl:{},bd:{},st:{},pf:{},err:true};shown=null;norm();save();renderHome()}}}
+
+/* ---------- 보기 설정 · 저장 도우미 ---------- */
+function applyUI(){const u=S.ui||{},h=document.documentElement;h.classList.toggle('fs1',!!u.fs);h.classList.toggle('hc',!!u.hc)}
+function openUI(){S.ui=S.ui||{fs:0,hc:0};
+const seg=(k,a,b)=>`<div class="uis"><button data-ui="${k}" data-v="0" class="${S.ui[k]?'':'on'}">${a}</button><button data-ui="${k}" data-v="1" class="${S.ui[k]?'on':''}">${b}</button></div>`;
+modal(`<h3>⚙️ 보기 설정</h3><div class="uil">글자 크기 <small>(목록 화면과 안내창)</small></div>${seg('fs','보통','크게')}<div class="uil">진하게 보기 <small>(회색 글자와 선을 더 진하게)</small></div>${seg('hc','끔','켬')}`,[['닫기',()=>{}]]);
+$('#mbox').querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{S.ui[b.dataset.ui]=+b.dataset.v;save();applyUI();$('#mbox').querySelectorAll('[data-ui="'+b.dataset.ui+'"]').forEach(x=>x.classList.toggle('on',x===b))})}
+const pickCode=t=>{const m=/WS\d-[0-9a-z-]+/i.exec(String(t||''));return m?m[0]:null};
+function codeLink(c){return location.protocol==='file:'?'':location.origin+location.pathname+'#'+c}
+function shareCode(){const c=enc(),lk=codeLink(c),text='월루스도쿠 진행 코드\n'+c+(lk?'\n\n사파리·크롬에서는 아래 링크를 열면 바로 이어져요\n'+lk:'');
+if(navigator.share){navigator.share({title:'WOLRU SUDOKU 진행 코드',text}).catch(e=>{if(e&&e.name!=='AbortError')toast('공유를 열 수 없어요. 복사를 사용해 주세요')})}
+else (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('코드와 링크를 복사했어요'),()=>toast('복사를 사용해 주세요'))}
+function saveFile(){const c=enc(),txt='WOLRU SUDOKU 진행 코드\n'+c+'\n',name='wolru-sudoku-backup.txt';
+try{const f=new File([txt],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'WOLRU SUDOKU 진행 코드'}).catch(e=>{if(e&&e.name!=='AbortError')dl()});return}}catch(e){}
+dl();function dl(){const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('파일로 저장했어요')}}
+function hashImport(){const h=location.hash;if(!/^#WS\d-/i.test(h))return;const c=pickCode(h.slice(1));try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(c&&dec(c)){save();renderHome();toast('링크의 진행 상황을 합쳤어요')}else toast('링크의 진행 코드를 읽지 못했어요')}
 
 /* ---------- 게임 ---------- */
 let G=null;
@@ -1118,7 +1150,7 @@ if(fc){S.fire={c:fc.c,seed:fc.seed};save()}
 G={r,s,k,fc,p,sol,g:b?b.g.slice():p.slice(),nt:b?b.nt.slice():Array(81).fill(0),sel:-1,notes:false,undo:[],hc:-1,done:!!S.cl[k]};
 $('#home').hidden=true;document.body.classList.add('playing');const el=$('#game');el.hidden=false;
 let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${sp?'🔥 도전판 '+(s-N+1):(s+1)+'단계'}</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
-for(let i=0;i<81;i++)h+=`<div class="c" tabindex="-1" data-i="${i}"></div>`;
+for(let i=0;i<81;i++)h+=`<div class="c" role="button" tabindex="-1" data-i="${i}"></div>`;
 h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
 h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn" title="단축키 M">메모</button><button id="tu" title="단축키 Ctrl+Z">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button><button id="tl">마지막 칸</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>M: 메모 · Ctrl+Z: 되돌리기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
 el.innerHTML=h;G.cells=[...el.querySelectorAll('.c')];
@@ -1143,7 +1175,7 @@ if(sv&&v===sv&&i!==G.sel)k+=' same';
 if(S.err&&v&&!G.p[i]&&v!==G.sol[i])k+=' bad';
 if(i===G.hc)k+=' hint';
 if(lm&&last[i])k+=' lst';
-e.className=k;e.innerHTML=v?v:(G.nt[i]?notesHTML(G.nt[i]):'')}
+e.className=k;e.innerHTML=v?v:(G.nt[i]?notesHTML(G.nt[i]):'');e.setAttribute('aria-label',(r+1)+'행 '+(c+1)+'열 '+(v?v+(G.p[i]?' 주어진 숫자':'')+(k.includes(' bad')?' 오답':''):'빈칸'+(G.nt[i]?' 메모 있음':'')))}
 const miss=lm&&G.sel>=0&&last[G.sel]?last[G.sel]:0;
 document.querySelectorAll('#game .pad [data-v]').forEach(b=>{const v=+b.dataset.v;b.classList.toggle('sug',!!(v&&miss>>v&1))});
 $('#tn').classList.toggle('on',G.notes);$('#te').classList.toggle('on',S.err);$('#tl').classList.toggle('on',lm)}
@@ -1223,7 +1255,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-e';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-f';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
@@ -1237,6 +1269,7 @@ toast('새 버전을 불러오는 중이에요…');setTimeout(()=>location.repl
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpdate()});
 setTimeout(chkUpdate,1500);
 const added=norm(),gift=catchUp(),nacc=accNew();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');const d0=added>0?1800:300;if(gift.length)setTimeout(()=>giftModal(gift,()=>accModal(nacc)),d0);else if(nacc.length)setTimeout(()=>accModal(nacc),d0);
+applyUI();hashImport();try{if(navigator.storage&&navigator.storage.persisted&&totalClr()>0)navigator.storage.persisted().then(v=>{if(!v&&navigator.storage.persist)navigator.storage.persist()})}catch(e){}
 </script>
 </body>
 </html>
