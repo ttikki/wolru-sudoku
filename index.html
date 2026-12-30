@@ -452,7 +452,7 @@ const ACC={
  pn:[pQ(5,9,'W'),pQ(6,10,'W'),pQ(7,10,'W'),pQ(8,10,'W'),pQ(9,10,'W'),pQ(10,9,'W')],
  tr:[pR(5,0,6,1,'Y'),pQ(5,-1,'Y'),pQ(7,-1,'Y'),pQ(8,-1,'Y'),pQ(10,-1,'Y'),pQ(7,-2,'Y'),pQ(8,-2,'Y'),pQ(7,0,'r'),pQ(8,0,'r')],
  bn:[pR(4,0,8,3,'r'),pR(4,3,8,1,'W'),pR(7,-2,2,2,'W'),pR(4,9,8,1,'O'),pR(10,10,2,3,'O')],
- cp:[pR(5,0,6,3,'u'),pR(4,3,9,1,'N')],
+ cp:[pR(6,-1,4,1,'W'),pR(5,0,6,3,'W'),pR(4,2,8,1,'W'),pQ(7,-1,'L'),pQ(8,-1,'L'),pR(7,0,2,1,'K'),pR(7,1,2,1,'L'),pR(3,3,10,1,'L'),pR(5,4,6,1,'L')],
  sh:[pR(6,-2,4,3,'T'),pR(1,1,14,1,'T'),pR(6,0,4,1,'r')],
  fl:[pR(11,1,2,2,'r'),pQ(12,1,'Y')],
  bd:[pR(4,9,8,1,'u'),pR(5,10,6,1,'u'),pR(6,11,4,1,'u'),pQ(7,12,'u'),pQ(6,10,'W'),pQ(9,10,'W')],
@@ -514,6 +514,11 @@ const ACCL={
  ga:[pR(3,4,3,1,'k'),pR(3,7,3,1,'k'),pQ(3,5,'k'),pQ(3,6,'k'),pQ(5,5,'k'),pQ(5,6,'k'),pR(10,4,3,1,'k'),pR(10,7,3,1,'k'),pQ(10,5,'k'),pQ(10,6,'k'),pQ(12,5,'k'),pQ(12,6,'k'),pR(6,5,4,1,'k'),pQ(2,5,'k'),pQ(13,5,'k')],
  dc:[pR(3,7,3,1,'i'),pR(10,7,3,1,'i'),pQ(14,2,'G'),pQ(14,3,'G'),pQ(13,4,'G')]};
 ['ss','cw','id','ti','ga','dc'].forEach(k=>{Object.assign(PXD.cat,{[k]:ACC[k]});Object.assign(PXD.catL,{[k]:ACCL[k]||ACC[k]})});
+Object.assign(ACC,{
+ tw:[pR(6,-1,4,1,'W'),pR(5,0,6,2,'W'),pR(7,0,2,1,'s'),pR(5,2,6,1,'u'),pQ(5,1,'s'),pQ(10,1,'s')],
+ hh:[pR(6,-1,4,1,'Y'),pR(5,0,6,1,'Y'),pR(4,1,8,2,'Y'),pR(7,-1,2,1,'O'),pR(3,3,10,1,'x'),pR(7,1,2,2,'k'),pQ(7,2,'q'),pQ(8,2,'q'),pQ(6,1,'O'),pQ(9,1,'O')],
+ fc:[pR(3,3,10,1,'L'),pQ(5,3,'P'),pQ(10,3,'P'),pQ(6,3,'P'),pQ(9,3,'P'),pQ(5,1,'c'),pQ(4,2,'c'),pQ(6,2,'c'),pQ(5,2,'z'),pQ(8,0,'f'),pQ(7,1,'f'),pQ(9,1,'f'),pQ(8,2,'f'),pQ(8,1,'y'),pQ(10,1,'c'),pQ(11,2,'c'),pQ(10,2,'z')]});
+['cat','catL','catR','catN'].forEach(k=>Object.assign(PXD[k],{tw:ACC.tw,hh:ACC.hh,fc:ACC.fc}));
 const stalL=(W,seed)=>{const r=rndS(seed),o=[pR(0,0,W,3,'h')];let x=2;while(x<W-4){const w=3+(r()*4|0),h=5+(r()*11|0);for(let y=0;y<h;y++){const ww=Math.max(1,Math.round(w*(1-y/h)));o.push(pR(x+((w-ww)>>1),3+y,ww,1,y%3?'h':'j'))}x+=w+2+(r()*5|0)}return o};
 const stagL=(W,seed)=>{const r=rndS(seed),o=[];let x=1;while(x<W-4){const w=3+(r()*3|0),h=4+(r()*7|0);for(let y=0;y<h;y++){const ww=Math.max(1,Math.round(w*(1-y/h)));o.push(pR(x+((w-ww)>>1),h-y-1+0,ww,1,y%3?'j':'i'))}x+=w+6+(r()*8|0)}return o};
 const xtalL=sh=>{const o=[];sh.forEach(([x,h,w])=>{const b=24;for(let y=0;y<h;y++){const ww=y<2?Math.max(1,w-4+y*2):w;const xx=x+((w-ww)>>1);o.push(pR(xx,b-h+y,ww,1,'g'));o.push(pQ(xx,b-h+y,'f'));if(ww>2&&y%2)o.push(pQ(xx+ww-1,b-h+y,'W'))}o.push(pR(x,b,w,1,'g'))});return o};
@@ -574,7 +579,7 @@ const pxHex=c=>{c=c.replace('#','');return[0,2,4].map(i=>parseInt(c.substr(i,2),
 const pxTo=a=>'#'+a.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
 const pxMix=(c,t,k)=>{const a=pxHex(c),b=pxHex(t);return pxTo(a.map((v,i)=>v+(b[i]-v)*k))};
 const pxLum=c=>{const[r,g,b]=pxHex(c);return .299*r+.587*g+.114*b};
-const NOOUT=new Set(['s','k','g','f','y','q','x','h','j','i','z','p','P','l','b']);
+const NOOUT=new Set(['s','k','g','f','y','q','x','h','j','i','z','p','P','l','b','c']);
 const dg=(n,x,y,c)=>{const g={9:'111101111001111',0:'111101101101111'}[n],o=[];for(let i=0;i<15;i++)if(g[i]==='1')o.push(pQ(x+i%3,y+(i/3|0),c));return o};
 Object.assign(PXD,{
 v_dclock:{o:[pR(0,2,16,10,'M'),pR(0,2,16,1,'w'),pR(1,3,14,8,'D'),...dg(9,2,5,'A'),pQ(6,6,'A'),pQ(6,8,'A'),...dg(0,8,5,'A'),...dg(0,12,5,'A'),pR(2,12,2,1,'k'),pR(12,12,2,1,'k')]},
@@ -592,7 +597,7 @@ v_cake:{o:[pR(5,0,2,2,'r'),pQ(6,-1,'L'),pR(1,2,10,1,'W'),pR(0,3,12,2,'A'),pR(0,5
 });
 function pxPal(M,A,P){return{v:P||pxMix(M,'#000000',.4),M,m:pxMix(M,'#000000',.24),w:pxMix(M,'#ffffff',.6),A,a:pxMix(A,'#000000',.24),g:pxMix(A,'#ffffff',.45),
  s:'#c4ccd4',k:'#6b727a',K:'#c9ced3',o:'#2b2d33',e:pxLum(M)<90?'#ffe27a':'#2b2d33',n:'#ee9aa0',
- W:'#fafafa',f:'#fafafa',y:'#ffd54a',q:'#fff0a0',x:'#f2b632',u:'#4a82d0',N:'#2b3a55',T:'#d8b878',t:'#b8985a',O:'#ee8a4a',B:'#6b3f2a',D:'#2b2d33',Y:'#ffd54a',G:'#cfe8f5',r:'#d9534f',L:'#5fae5b',h:'#1b1f33',j:'#2c3150',i:'#4a5080',z:'#ffd980',p:'#1f4a3a',P:'#2f6b4f',l:'#ff8a3d',b:'#4a3426'}}
+ W:'#fafafa',f:'#fafafa',y:'#ffd54a',q:'#fff0a0',x:'#f2b632',u:'#4a82d0',N:'#2b3a55',T:'#d8b878',t:'#b8985a',O:'#ee8a4a',B:'#6b3f2a',D:'#2b2d33',Y:'#ffd54a',G:'#cfe8f5',r:'#d9534f',L:'#5fae5b',h:'#1b1f33',j:'#2c3150',i:'#4a5080',z:'#ffd980',p:'#1f4a3a',P:'#2f6b4f',l:'#ff8a3d',b:'#4a3426',c:'#f7a1c4'}}
 const pxCache={};
 function pxBuild(id,extra){const key=id+'+'+(extra||'');if(pxCache[key])return pxCache[key];
  const sp=PXD[id],ops=extra?sp.o.concat(...extra.split('+').map(n=>sp[n]||[])):sp.o;let X=99,Y=99,X2=0,Y2=0;
@@ -1195,7 +1200,20 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const added=norm(),gift=catchUp(),nacc=accNew();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');const d0=added>0?1800:300;if(gift.length)setTimeout(()=>giftModal(gift,()=>accModal(nacc)),d0);else if(nacc.length)setTimeout(()=>accModal(nacc),d0);
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-c';
+(()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
+let updBusy=false;
+async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
+const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+const m=/const BUILD='([^']+)'/.exec(await r.text());if(!m||m[1]===BUILD)return;
+let tried='';try{tried=sessionStorage.getItem('wolru-upd')||''}catch(e){}
+if(tried===m[1])return;
+if(!$('#game').hidden){updBusy=false;return}
+try{sessionStorage.setItem('wolru-upd',m[1])}catch(e){}
+toast('새 버전을 불러오는 중이에요…');setTimeout(()=>location.replace(location.pathname+'?v='+encodeURIComponent(m[1])),600)}catch(e){}finally{updBusy=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkUpdate()});
+setTimeout(chkUpdate,1500);
+const added=norm(),gift=catchUp(),nacc=accNew();save();renderHome();if(added>0)toast('지금까지 푼 판의 성과급을 정산했어요 💰');const d0=added>0?1800:300;if(gift.length)setTimeout(()=>giftModal(gift,()=>accModal(nacc)),d0);else if(nacc.length)setTimeout(()=>accModal(nacc),d0);
 </script>
 </body>
 </html>
