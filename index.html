@@ -177,13 +177,13 @@ input:not([type=range]){font:inherit;font-size:16px;border:1px solid var(--ln);b
 @media (prefers-reduced-motion:reduce){.desk.gold::after{display:none}.spk{animation:none;opacity:.9}}
 body.playing{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
 #game.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
---rsv:300px;--s:min(calc(100vw - 20px),440px,calc(100vh - var(--rsv)));--s:min(calc(100vw - 20px),440px,calc(100dvh - var(--rsv)))}
+--rsv:322px;--s:min(calc(100vw - 20px),440px,calc(100vh - var(--rsv)));--s:min(calc(100vw - 20px),440px,calc(100dvh - var(--rsv)))}
 #game .bar{width:var(--s);min-width:min(100%,320px);margin-bottom:8px}
 #game .grid,#game .pad,#game .tools,#game .help{width:var(--s)}
-#game .pad{margin:10px auto 6px;gap:5px}#game .pad button{padding:8px 0;font-size:17px}
+#game .tools{margin:20px auto 16px}#game .pad{margin:0 auto 6px;gap:5px}#game .pad button{padding:8px 0;font-size:17px}
 #game .tools{gap:4px}#game .tools button{padding:6px 7px;font-size:13px}
 #game .help{margin-top:8px}
-@media (max-height:700px){#game.wrap{--rsv:240px}#game .help{display:none}}
+@media (max-height:700px){#game.wrap{--rsv:262px}#game .help{display:none}}
 details.rk>summary{cursor:pointer;list-style:none}
 details.rk>summary::-webkit-details-marker{display:none}
 details.rk[open]>summary{margin-bottom:10px}
@@ -1153,8 +1153,8 @@ G={r,s,k,fc,p,sol,g:b?b.g.slice():p.slice(),nt:b?b.nt.slice():Array(81).fill(0),
 $('#home').hidden=true;document.body.classList.add('playing');const el=$('#game');el.hidden=false;
 let h=`<div class="bar"><button id="back">← 목록</button>${fc?`<div class="t">🏖️ 파이어족 · ${fcode(fc)}</div><button id="nx">새 퍼즐</button>`:`<button id="prev" aria-label="이전 단계">‹</button><div class="t">${RANKS[r].e} ${RANKS[r].n} · ${sp?'🔥 도전판 '+(s-N+1):(s+1)+'단계'}</div><button id="next" aria-label="다음 단계">›</button>`}<button id="bk">위기탈출 (ESC)</button></div><div class="grid" id="grid">`;
 for(let i=0;i<81;i++)h+=`<div class="c" role="button" tabindex="-1" data-i="${i}"></div>`;
-h+='</div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
-h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="tools"><button id="tn" title="단축키 M">메모</button><button id="tu" title="단축키 Ctrl+Z">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button><button id="tl">마지막 칸</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>M: 메모 · Ctrl+Z: 되돌리기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
+h+='</div><div class="tools"><button id="tn" title="단축키 M">메모</button><button id="tu" title="단축키 Ctrl+Z">되돌리기</button><button id="th">힌트</button><button id="te">오답 표시</button><button id="tl">마지막 칸</button></div><div class="pad">';for(let v=1;v<10;v++)h+=`<button data-v="${v}">${v}</button>`;
+h+='<button data-v="0" aria-label="지우기">⌫</button></div><div class="help">방향키로 이동 · 숫자키로 입력 · 0 또는 Backspace로 지우기<br>M: 메모 · Ctrl+Z: 되돌리기<br>Esc: 위기탈출 (폰은 업무 화면을 두 번 탭하면 돌아와요)</div>';
 el.innerHTML=h;G.cells=[...el.querySelectorAll('.c')];
 G.cells.forEach(c=>c.onclick=()=>{G.sel=+c.dataset.i;paint()});
 el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>put(+b.dataset.v));
@@ -1257,7 +1257,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-a';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-c';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
