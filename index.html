@@ -1110,7 +1110,7 @@ h+=`<section class="card${fok?'':' lock'}"><div class="ch"><b>🏖️ 파이어�
 h+='<h2>이달의 우수사원</h2><div class="hall">';
 RANKS.forEach((R,r)=>{h+=cnt(r)===N?`<div class="fr on"><b>${R.e} ${R.n}</b><span>이달의 우수사원</span></div>`:`<div class="fr">${R.n}<span>아직 비어 있어요</span></div>`});
 if(spCnt()===SP)h+='<div class="fr on"><b>🔥 도전판 정복</b><span>임원 도전판 3개 완료</span></div>';
-h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 공간이 따로예요. 진행 코드를 내보내서 다른 기기에서 불러오면 이어서 할 수 있어요. 합치는 방식이라 기록이 지워지지 않아요.</p><div class="frow"><input id="sc" readonly value="${enc()}" aria-label="내 진행 코드"><button id="scp">복사</button><button id="ssh">내보내기</button></div><div class="frow"><input id="si" placeholder="다른 기기의 진행 코드 붙여넣기" autocomplete="off" aria-label="불러올 진행 코드"><button id="spt">붙여넣기</button><button id="sim">불러오기</button></div><div class="frow"><button id="fsave">파일로 저장</button><button id="fload">파일 불러오기</button><input type="file" id="ff" accept=".txt,text/plain" hidden></div>`;
+h+=`</div><h2>기기 간 이어하기</h2><p class="lead">폰과 PC는 저장 공간이 따로예요. 진행 코드를 내보내서 다른 기기에서 불러오면 이어서 할 수 있어요. 합치는 방식이라 기록이 지워지지 않아요.</p><div class="frow"><input id="sc" readonly value="${enc()}" aria-label="내 진행 코드"><button id="scp">복사</button><button id="ssh">${touchDev()?'내보내기':'링크 복사'}</button></div><div class="frow"><input id="si" placeholder="다른 기기의 진행 코드 붙여넣기" autocomplete="off" aria-label="불러올 진행 코드"><button id="spt">붙여넣기</button><button id="sim">불러오기</button></div><div class="frow"><button id="fsave">파일로 저장</button><button id="fload">파일 불러오기</button><input type="file" id="ff" accept=".txt,text/plain" hidden></div>`;
 h+='<div class="foot"><span>진행 상황은 이 브라우저에 자동 저장돼요.</span><button id="reset">진행 초기화</button></div>';
 const el=$('#home');el.innerHTML=h;bindDesk(el);
 el.querySelectorAll('.sl').forEach(b=>b.onclick=()=>openGame(+b.dataset.r,+b.dataset.s));
@@ -1134,9 +1134,10 @@ modal(`<h3>⚙️ 보기 설정</h3><div class="uil">글자 크기 <small>(목�
 $('#mbox').querySelectorAll('[data-ui]').forEach(b=>b.onclick=()=>{S.ui[b.dataset.ui]=+b.dataset.v;save();applyUI();$('#mbox').querySelectorAll('[data-ui="'+b.dataset.ui+'"]').forEach(x=>x.classList.toggle('on',x===b))})}
 const pickCode=t=>{const m=/WS\d-[0-9a-z-]+/i.exec(String(t||''));return m?m[0]:null};
 function codeLink(c){return location.protocol==='file:'?'':location.origin+location.pathname+'#'+c}
+const touchDev=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches&&navigator.share);
 function shareCode(){const c=enc(),lk=codeLink(c),text='월루스도쿠 진행 코드\n'+c+(lk?'\n\n사파리·크롬에서는 아래 링크를 열면 바로 이어져요\n'+lk:'');
-if(navigator.share){navigator.share({title:'WOLRU SUDOKU 진행 코드',text}).catch(e=>{if(e&&e.name!=='AbortError')toast('공유를 열 수 없어요. 복사를 사용해 주세요')})}
-else (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('코드와 링크를 복사했어요'),()=>toast('복사를 사용해 주세요'))}
+if(touchDev()){navigator.share({title:'WOLRU SUDOKU 진행 코드',text}).catch(e=>{if(e&&e.name!=='AbortError')toast('공유를 열 수 없어요. 복사를 사용해 주세요')})}
+else (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast(lk?'코드와 링크를 복사했어요':'코드를 복사했어요'),()=>toast('복사 버튼을 사용해 주세요'))}
 function saveFile(){const c=enc(),txt='WOLRU SUDOKU 진행 코드\n'+c+'\n',name='wolru-sudoku-backup.txt';
 try{const f=new File([txt],name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'WOLRU SUDOKU 진행 코드'}).catch(e=>{if(e&&e.name!=='AbortError')dl()});return}}catch(e){}
 dl();function dl(){const u=URL.createObjectURL(new Blob([txt],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('파일로 저장했어요')}}
@@ -1255,7 +1256,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-f';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-30-g';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
