@@ -612,7 +612,7 @@ const clipWin=ops=>{const o=[];for(const op of ops){const cells=[];if(op[0]==='r
 Object.assign(PXD,{
 v_medal:{o:[pQ(2,0,'r'),pQ(3,0,'r'),pQ(3,1,'r'),pQ(4,1,'r'),pQ(4,2,'r'),pQ(5,2,'r'),pQ(9,0,'u'),pQ(8,0,'u'),pQ(8,1,'u'),pQ(7,1,'u'),pQ(7,2,'u'),pQ(6,2,'u'),pR(5,3,2,1,'A'),
  ...discR(6,8.5,4.6,'M'),...discR(6,8.5,3.2,'A'),pR(5,6,2,5,'W'),pR(4,7,4,3,'W'),pR(3,13,6,2,'a')]},
-v_gym:{seat:1,o:[...discR(6,6,6,'M'),pR(3,2,3,1,'w'),pQ(2,3,'w'),pQ(2,4,'w'),pQ(6,9,'m'),pR(3,11,6,1,'m'),pR(0,6,1,2,'m'),pR(11,6,1,2,'m')]},
+v_gym:{seat:1,o:[...discR(6,6,6,'M'),pR(0,4,12,1,'m'),pR(0,7,12,1,'m'),pR(3,11,6,1,'m'),pR(3,2,3,1,'w'),pQ(2,3,'w'),pQ(2,4,'w')]},
 v_daycal:{o:[pR(0,0,14,15,'W'),pR(0,0,14,3,'A'),pQ(3,1,'k'),pQ(10,1,'k'),pR(13,3,1,11,'K'),pR(0,14,14,1,'K'),
  pR(3,5,3,1,'M'),pQ(5,6,'M'),pR(3,7,3,1,'M'),pQ(3,8,'M'),pR(3,9,3,1,'M'),pR(8,5,3,1,'M'),pQ(8,6,'M'),pR(8,7,3,1,'M'),pQ(10,8,'M'),pR(8,9,3,1,'M'),pR(3,11,8,1,'K'),pR(3,12,5,1,'K')]},
 v_shred:{o:[pR(0,0,14,6,'M'),pR(0,0,14,1,'w'),pR(2,3,10,1,'k'),pQ(11,4,'L'),pR(1,6,12,15,'G'),pR(0,6,1,15,'m'),pR(13,6,1,15,'m'),
@@ -1257,7 +1257,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-c';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-e';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
