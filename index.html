@@ -200,7 +200,7 @@ details[open]>summary .ar::before{content:"▾ "}
 <div id="boss"></div>
 
 <script>
-const RANKS=[{n:'인턴',e:'🐣',c:45},{n:'사원',e:'☕',c:40},{n:'대리',e:'📎',c:36},{n:'과장',e:'📊',c:32},{n:'차장',e:'🖋️',c:29},{n:'부장',e:'⛳',c:26},{n:'임원',e:'👑',c:24}];
+const RANKS=[{n:'인턴',e:'🐣',c:46},{n:'사원',e:'☕',c:42},{n:'대리',e:'📎',c:39},{n:'과장',e:'📊',c:37},{n:'차장',e:'🖋️',c:35},{n:'부장',e:'⛳',c:33},{n:'임원',e:'👑',c:31}];
 const $=s=>document.querySelector(s);
 const KEY='wolru-sudoku-v1';
 let S={cl:{},bd:{},st:{},err:true};
@@ -293,8 +293,13 @@ for(const i of order){if(n<=24)break;const v=p[i];p[i]=0;if(solve(p.slice(),2).n
 if(n<=27&&!logic(p,3))return cache[k]={p,sol,n}}}
 
 /* 목표 숫자 개수에 맞는 판이 나올 때까지 시드를 바꿔 가며 다시 뽑기 (항상 같은 결과) */
-function makeFit(seed,c){for(let a=0;a<60;a++){const r=makeP(seed+a*7919,c,1);if(r.n<=c+1||a===59)return r}}
-function make(r,s){if(r===6&&s>=N)return makeHard(s-N);return makeFit((r+1)*10007+s*131+7,RANKS[r].c)}
+/* 칸을 하나하나 훑어야만 찾는 칸 수 (바로 채울 칸이 없을 때 숨은 한 칸 찾기) */
+function hid(p){const w=p.slice();let h=0;for(let it=0;it<81;it++){let pl=false;for(let i=0;i<81;i++)if(!w[i]){const m=cands(w,i);if(pc(m)===1){w[i]=bitsOf(m)[0];pl=true;break}}if(pl)continue;let f=false;for(const u of UNITS){for(let v=1;v<10;v++){if(u.some(i=>w[i]===v))continue;const q=u.filter(i=>!w[i]&&cands(w,i)>>v&1);if(q.length===1){w[q[0]]=v;f=true;h++;break}}if(f)break}if(!f)break}return h}
+const CAP=[0,2,2,3,3,4,5];
+function makeFit(seed,c,cap){let best=null,bh=1e9;for(let a=0;a<60;a++){const r=makeP(seed+a*7919,c,1);if(r.n>c+1&&a<59)continue;if(cap===undefined)return r;const h=hid(r.p);if(h<=cap)return r;if(h<bh){bh=h;best=r}if(a>=24&&best)return best}return best}
+/* 직급 안에서도 완만하게: 첫 판은 힌트 +2, 마지막 판은 -1 */
+const clueOf=(r,s)=>RANKS[r].c+2-Math.round(3*s/(N-1));
+function make(r,s){if(r===6&&s>=N)return makeHard(s-N);return makeFit((r+1)*10007+s*131+7,clueOf(r,s),CAP[r])}
 
 /* ---------- 진행도 ---------- */
 const cnt=r=>{let n=0;for(let s=0;s<N;s++)if(S.cl[r+'-'+s])n++;return n};
@@ -1257,7 +1262,7 @@ else if(k.startsWith('Arrow')){e.preventDefault();if(G.sel<0)G.sel=40;else{let r
 if(k==='ArrowUp')r=Math.max(0,r-1);if(k==='ArrowDown')r=Math.min(8,r+1);
 if(k==='ArrowLeft')c=Math.max(0,c-1);if(k==='ArrowRight')c=Math.min(8,c+1);G.sel=r*9+c}paint()}});
 
-buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-e';
+buildBoss();$('#boss').ondblclick=toggleBoss;const BUILD='2026-12-31-f';
 (()=>{try{const k='wolru-build',o=localStorage.getItem(k);localStorage.setItem(k,BUILD);if(o&&o!==BUILD)setTimeout(()=>toast('새 버전으로 업데이트했어요 ✨'),700)}catch(e){}})();
 let updBusy=false;
 async function chkUpdate(){if(updBusy||location.protocol==='file:')return;updBusy=true;try{
